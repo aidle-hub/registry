@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Aidle</title>
+  <defs>
+    <clipPath id="tileClip">
+      <rect x="2" y="2" width="60" height="60" rx="13.2" ry="13.2"/>
+    </clipPath>
+    <linearGradient id="iceBg" x1="0" y1="0" x2="0.18" y2="1">
+      <stop offset="0%" stop-color="#f0f6ff"/>
+      <stop offset="52%" stop-color="#e0ebfc"/>
+      <stop offset="100%" stop-color="#cce0f8"/>
+    </linearGradient>
+    <linearGradient id="catFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#141c2f"/>
+      <stop offset="100%" stop-color="#0d1322"/>
+    </linearGradient>
+    <radialGradient id="eyeGrad" cx="50%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#7ce4ff"/>
+      <stop offset="58%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0ea5e9"/>
+    </radialGradient>
+    <filter id="eyeGlow" x="-35%" y="-60%" width="170%" height="220%">
+      <feGaussianBlur stdDeviation="1.35" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <linearGradient id="glassRim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96"/>
+      <stop offset="55%" stop-color="#ffffff" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#dbeafe" stop-opacity="0.32"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#tileClip)">
+    <rect x="2" y="2" width="60" height="60" fill="url(#iceBg)"/>
+    <path id="cat-head" fill="url(#catFill)" d="M4.2 62 L13.4 17.6 C13.9 15.1 16.0 14.9 17.2 16.8 L24.9 29.5 C28.2 28.4 35.8 28.4 39.1 29.5 L46.8 16.8 C48.0 14.9 50.1 15.1 50.6 17.6 L59.8 62 Z"/>
+    <g filter="url(#eyeGlow)">
+      <path id="eye-left" fill="url(#eyeGrad)" d="M16.1 46.6 L25.6 46.6 C26.6 46.6 27.1 47.2 26.8 48.2 C25.9 50.7 23.6 52.3 20.85 52.3 C18.1 52.3 15.8 50.7 14.9 48.2 C14.6 47.2 15.1 46.6 16.1 46.6 Z"/>
+      <path id="eye-right" fill="url(#eyeGrad)" d="M38.4 46.6 L47.9 46.6 C48.9 46.6 49.4 47.2 49.1 48.2 C48.2 50.7 45.9 52.3 43.15 52.3 C40.4 52.3 38.1 50.7 37.2 48.2 C36.9 47.2 37.4 46.6 38.4 46.6 Z"/>
+    </g>
+    <rect x="2.9" y="2.9" width="58.2" height="58.2" rx="12.3" ry="12.3" fill="none" stroke="url(#glassRim)" stroke-width="1.4"/>
+  </g>
+  <rect x="2.4" y="2.4" width="59.2" height="59.2" rx="12.8" ry="12.8" fill="none" stroke="#9db8dc" stroke-opacity="0.45" stroke-width="0.8"/>
+</svg>

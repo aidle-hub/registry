@@ -15,7 +15,7 @@ import {
 } from "./lib/crypto.mjs";
 import { lintSourceDir } from "./lib/validate.mjs";
 import { createDeterministicZip } from "./lib/zip.mjs";
-import { fetchLockedCommit } from "./pr-check.mjs";
+import { fetchLockedCommit, resolvePluginSource } from "./pr-check.mjs";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "..");
 
@@ -68,6 +68,7 @@ export function packPluginFromDir({
   publisher,
   signingKeyB64,
   keyId,
+  sourceCommit,
   issuedAt,
 }) {
   const lint = lintSourceDir(sourceDir, {
@@ -84,6 +85,7 @@ export function packPluginFromDir({
   const filesManifest = buildFilesManifest(pkgFiles);
   pkgFiles.set("_aidle/files.json", Buffer.from(`${JSON.stringify(filesManifest, null, 2)}\n`, "utf8"));
 
+  const commitSha = sourceCommit || entry.source.commit;
   if (signingKeyB64 && keyId) {
     const sigDoc = signPackagePayload({
       id: entry.id,
@@ -93,7 +95,7 @@ export function packPluginFromDir({
       seedB64: signingKeyB64,
       keyId,
       scope: "registry",
-      sourceCommit: entry.source.commit,
+      sourceCommit: commitSha,
       issuedAt,
     });
     pkgFiles.set("_aidle/signature.json", Buffer.from(`${JSON.stringify(sigDoc, null, 2)}\n`, "utf8"));
@@ -105,6 +107,7 @@ export function packPluginFromDir({
     sha256: sha256Hex(zipBytes),
     manifest: lint.manifest,
     normalizedPermissions: lint.normalizedPermissions,
+    sourceCommit: commitSha,
   };
 }
 
@@ -160,11 +163,12 @@ function main() {
     const entry = JSON.parse(fs.readFileSync(path.join(pluginsDir, id, "plugin.json"), "utf8"));
     const publisher = publishers.find((p) => p.allowedPrefixes.some((pf) => id.startsWith(pf)));
 
-    let fetched = null;
+    let resolved = null;
     try {
       const sourceDir = opts.localSourcesDir
         ? path.join(opts.localSourcesDir, id)
-        : (fetched = fetchLockedCommit(entry.source.repo, entry.source.commit, entry.source.path)).sourceDir;
+        : (resolved = resolvePluginSource(entry)).sourceDir;
+      const effectiveCommit = resolved ? resolved.commitSha : entry.source.commit;
 
       const packed = packPluginFromDir({
         sourceDir,
@@ -172,6 +176,7 @@ function main() {
         publisher,
         signingKeyB64,
         keyId,
+        sourceCommit: effectiveCommit,
         issuedAt: generatedAt,
       });
 
@@ -193,7 +198,7 @@ function main() {
         size: packed.zipBytes.length,
         minAidleVersion: packed.manifest.minAidleVersion || "0.1.0",
         permissions: packed.normalizedPermissions,
-        sourceCommit: entry.source.commit,
+        sourceCommit: packed.sourceCommit,
         publishedAt: generatedAt,
       };
 
@@ -220,7 +225,7 @@ function main() {
         permissionNotes: entry.permissionNotes || "",
       });
     } finally {
-      if (fetched) fs.rmSync(fetched.tmpDir, { recursive: true, force: true });
+      if (resolved?.tmpDir) fs.rmSync(resolved.tmpDir, { recursive: true, force: true });
     }
   }
 

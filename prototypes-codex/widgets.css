@@ -1,0 +1,71 @@
+
+/* Widget illustrations have their own material and data colors. */
+.widget,.flip {color:white;text-align:left;font-variant-numeric:tabular-nums;font-size:14px;line-height:1.35}
+.widget {background:#09152394;border:1px solid #ffffff47;box-shadow:var(--glass-shadow),inset 0 1px 0 #ffffff1c;border-radius:18px;padding:16px;backdrop-filter:blur(18px) saturate(1.25)}
+.weather {width:308px;padding:18px 22px 16px;background:linear-gradient(115deg,#5977ac77,#19295366);border-radius:24px;text-shadow:0 1px 6px #152c5959;box-shadow:0 12px 40px #00142a47,inset 0 1px 0 #ffffff45;backdrop-filter:blur(20px) saturate(1.35)}
+.current,.city,.forecast,.monitor,.player,.controls,.speed,.timer,.week>div,.widget strong,.chat span,.todo span {display:flex;align-items:center}
+.current {position:relative}
+.city {gap:5px;font-weight:500;font-size:15px}
+.degree {font:500 56px/1.05 "Segoe UI Variable","Segoe UI",sans-serif;letter-spacing:-2px}
+.conditions {margin:22px 0 0 10px;line-height:1.6}
+.conditions span {font-size:13px;opacity:.88}
+.forecast {border-top:1px solid #ffffff40;justify-content:space-between;text-align:center;padding:12px 2px 0;margin-top:12px;font-size:12px}
+.forecast b {font:500 14px/1 "Segoe UI",sans-serif}
+.sky-symbol {font-size:24px;position:relative;width:1em;height:.82em;display:block;margin:6px auto;filter:drop-shadow(0 3px 5px #1e367833)}
+.current .sky-symbol {font-size:92px;position:absolute;right:0;top:0;margin:0}
+.sunball,.puff,.puff::before,.puff::after {position:absolute;display:block}
+.sunball {width:67%;aspect-ratio:1;right:3%;top:0;background:radial-gradient(circle at 40% 30%,#fff385 2%,#ffcc36 45%,#ff9115 85%);box-shadow:inset 0 .02em .03em #ffffff97,0 0 .2em #ffcc4b4d;border-radius:50%}
+.clear .sunball {right:16%;top:8%}
+.puff {width:86%;height:43%;bottom:4%;left:0;border-radius:3em;background:linear-gradient(white,#d1e8ff);box-shadow:inset 0 -.04em .08em #96b4ef77}
+.puff::before,.puff::after {content:"";bottom:18%;left:18%;background:radial-gradient(circle at 38% 18%,white 27%,#e1f0ff 78%);width:56%;aspect-ratio:1;border-radius:50%}
+.puff::after {width:39%;left:57%;bottom:5%;background:linear-gradient(white,#d1e8ff)}
+.cloud .puff,.rain .puff {left:6%;bottom:12%}
+.rain i {position:absolute;bottom:-12%;left:28%;width:2px;height:5px;transform:skew(-22deg);background:var(--sky);box-shadow:5px 0 var(--sky),10px 0 var(--sky)}
+.cover .weather {zoom:.74}
+.flip {text-align:center;filter:drop-shadow(0 6px 8px #100c1955)}
+.flip>div {display:flex;align-items:center;gap:8px}
+.flip b {position:relative;text-align:center;display:block;font:650 65px/88px "Segoe UI Variable","Segoe UI",sans-serif;letter-spacing:-3px;background:linear-gradient(#24252b,#19191d 50%,#111216 50%,#24252a);box-shadow:inset 0 1px 1px #ffffff50,0 2px 4px #0004;width:104px;border-radius:12px;font-variant-numeric:tabular-nums}
+.flip b::after {content:"";position:absolute;top:49%;left:0;right:0;height:2px;background:#050609a8}
+.flip i {width:6px;height:6px;background:white;border-radius:50%;box-shadow:0 21px white;margin-top:-21px}
+.flip span {display:block;font-size:14px;font-weight:500;margin-top:10px;letter-spacing:1px;text-shadow:0 1px 3px black}
+.monitor {gap:16px;justify-content:center;padding:20px 18px 16px;background:#0c172aa1}
+.monitor>div {text-align:center;font:500 12px "Segoe UI",sans-serif;color:#ebf3ff;--ring:var(--sky)}
+.monitor>div:nth-child(2){--ring:var(--aqua)}
+.monitor>div:nth-child(3){--ring:var(--violet)}
+.dial {position:relative;display:grid;place-items:center;width:62px;height:62px;margin-bottom:9px}
+.dial::before {content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--ring) var(--value),#ffffff26 0);mask:radial-gradient(closest-side,transparent 82%,black 84%)}
+.dial b {font:600 20px "Segoe UI",sans-serif}
+.dial small {font-size:11px;margin-left:1px}
+.player {gap:16px;background:#381b42a6;padding:16px 20px 16px 16px}
+.record {width:88px;height:88px;display:grid;place-items:center;box-shadow:0 4px 8px #0004;border-radius:50%;background:linear-gradient(54deg,transparent 30%,#ffffff38,transparent 66%),repeating-radial-gradient(#131218 0 2px,#27252d 2px 3px)}
+.record .scene {width:52%;height:52%;border-radius:50%;display:grid;place-items:center}
+.record .scene::after {content:"";background:#19121b;width:6px;height:6px;border-radius:50%}
+.widget strong {gap:8px;font-weight:600;font-size:16px}
+.player small,.stock small {opacity:.76;font-size:12px}
+.controls {gap:20px;justify-content:center}
+.controls svg {fill:white;stroke-width:1.5}
+.track {width:112px;height:3px;background:linear-gradient(to right,white 36%,#ffffff4d 36%);margin:10px 0;border-radius:4px}
+.stock {width:238px;background:#061d1db8;padding:14px 16px 10px}
+.stock small {margin-left:4px}
+.stock strong {display:inline;font-size:24px;letter-spacing:.4px}
+.stock b,.stock svg {color:var(--up)}
+.stock b {font-size:13px;margin-left:10px}
+.stock svg {margin-top:4px}
+.todo,.chat,.translate {display:grid;gap:10px;width:212px}
+.todo,.week {color:var(--night);background:#ffffffdb}
+.todo span {gap:8px;font-size:14px}
+.todo span:first-of-type {text-decoration:line-through;opacity:.6}
+.chat {width:218px}
+.chat span {justify-content:space-between}
+.chat b {padding:2px 6px;background:#ffffff21;font:12px var(--mono);border-radius:4px}
+.timer {font:36px var(--mono);gap:16px}
+.git>div {display:grid;grid-template-columns:repeat(18,9px);gap:3px;margin-top:12px}
+.git i {height:9px;background:#74fba2;border-radius:2px}
+.translate {width:240px}
+.speed {font:14px var(--mono);border-radius:99px;gap:6px;padding:10px 16px}
+.speed svg {color:var(--aqua)}
+.speed svg:last-child {color:var(--sky)}
+.week>div {gap:8px;margin-top:8px}
+.week span {text-align:center}
+.week b {display:block;line-height:24px;width:24px;border-radius:50%;margin-top:6px}
+.week span:nth-child(4) b {background:var(--accent);color:white}

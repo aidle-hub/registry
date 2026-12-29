@@ -115,6 +115,45 @@ export function fetchLockedCommit(repoUrl, commitSha, subPath = "/") {
   return { tmpDir, sourceDir: resolved };
 }
 
+export function resolveRepoHeadSha() {
+  return execFileSync("git", ["rev-parse", "HEAD"], {
+    cwd: REPO_ROOT,
+    encoding: "utf8",
+  }).trim();
+}
+
+export function resolvePluginSource(entry) {
+  if (entry.source?.inRepo === true) {
+    if (!entry.official) {
+      throw new Error(
+        "仅 official=true 的官方示范组件允许使用 source.inRepo=true，社区组件必须锁定外部仓库 40 位 commit SHA",
+      );
+    }
+    const cleanSub = String(entry.source?.path || "").replace(/^\/+|\/+$/g, "");
+    if (!cleanSub) {
+      throw new Error("source.inRepo=true 时必须指定非空的 source.path");
+    }
+    const resolved = path.resolve(REPO_ROOT, cleanSub);
+    if (!resolved.startsWith(path.resolve(REPO_ROOT))) {
+      throw new Error(`source.path 存在路径穿越：${entry.source.path}`);
+    }
+    if (!fs.existsSync(resolved) || !fs.statSync(resolved).isDirectory()) {
+      throw new Error(`本仓库中找不到组件源码目录：${cleanSub}`);
+    }
+    return {
+      tmpDir: null,
+      sourceDir: resolved,
+      commitSha: resolveRepoHeadSha(),
+    };
+  }
+  const fetched = fetchLockedCommit(entry.source?.repo, entry.source?.commit, entry.source?.path);
+  return {
+    tmpDir: fetched.tmpDir,
+    sourceDir: fetched.sourceDir,
+    commitSha: entry.source.commit,
+  };
+}
+
 function setGithubOutput(key, value) {
   const outFile = process.env.GITHUB_OUTPUT;
   if (outFile) {
@@ -167,13 +206,15 @@ function main() {
       errs.push(`升级版本号 (${entry.version}) 必须严格大于当前版本 (${prevEntry.version})`);
     }
 
-    // 拉取锁定 commit 并校验源码
+    // 拉取锁定 commit（或解析本仓库官方示范目录）并校验源码
     let fetched = null;
     let prevFetched = null;
     let lintRes = null;
     let permDiff = null;
+    let effectiveCommit = entry.source?.commit || "";
     try {
-      fetched = fetchLockedCommit(entry.source?.repo, entry.source?.commit, entry.source?.path);
+      fetched = resolvePluginSource(entry);
+      effectiveCommit = fetched.commitSha;
       lintRes = lintSourceDir(fetched.sourceDir, {
         communityPublisher: entry.official ? undefined : matchedPub?.github,
         official: Boolean(entry.official),
@@ -205,14 +246,14 @@ function main() {
     } catch (err) {
       errs.push(err.message);
     } finally {
-      if (fetched) fs.rmSync(fetched.tmpDir, { recursive: true, force: true });
-      if (prevFetched) fs.rmSync(prevFetched.tmpDir, { recursive: true, force: true });
+      if (fetched?.tmpDir) fs.rmSync(fetched.tmpDir, { recursive: true, force: true });
+      if (prevFetched?.tmpDir) fs.rmSync(prevFetched.tmpDir, { recursive: true, force: true });
     }
 
     if (errs.length > 0) hasErrors = true;
 
     lines.push(`### \`${id}\` @ \`${entry.version}\` ${errs.length === 0 ? "✅ 通过预检" : "❌ 预检失败"}`);
-    lines.push(`- **源码仓库**：${entry.source?.repo} @ \`${entry.source?.commit}\`（路径 \`${entry.source?.path || "/"}\`）`);
+    lines.push(`- **源码仓库**：${entry.source?.repo} @ \`${effectiveCommit}\`（路径 \`${entry.source?.path || "/"}\`）`);
     lines.push(`- **类型**：${prevEntry ? `版本升级（${prevEntry.version} → ${entry.version}）` : "首次上架"}`);
     if (lintRes) {
       lines.push(`- **包体积**：${lintRes.files.size} 个文件，共 ${lintRes.totalBytes} 字节`);

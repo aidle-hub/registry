@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aidle 组件市场</title>
+  <link rel="icon" href="assets/aidle.svg">
+  <link rel="stylesheet" href="market.css">
+  <link rel="stylesheet" href="widgets.css"><script defer src="assets/icons.js"></script>
+  <script defer src="widgets.js"></script>
+  <script defer src="market.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap top">
+      <a class="brand" href="./index.html"><img src="assets/aidle.svg" alt="" width="36" height="36">Aidle</a>
+      <nav aria-label="主导航">
+        <button data-tab="market">组件市场</button>
+        <button data-tab="community">社区发现</button>
+        <button data-tab="saved">我的收藏</button>
+      </nav>
+      <div class="search">
+        <i data-icon="Search"></i>
+        <input aria-label="搜索组件" type="search" placeholder="搜索组件、作者…" autocomplete="off">
+        <kbd>Ctrl K</kbd>
+      </div>
+      <button class="icon" id="theme"></button>
+      <a class="contribute" href="https://github.com/aidle-hub/registry/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener"><i data-icon="Plus"></i>投稿组件</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <h1 class="sr">Aidle 组件市场</h1>
+    <section id="hero" aria-label="精选组件" aria-roledescription="轮播">
+      <div id="feature" aria-live="polite"></div>
+      <div class="dots"></div>
+      <div class="arrows">
+        <button class="glass-button" aria-label="上一个精选" data-step="-1"><i data-icon="ChevronLeft"></i></button>
+        <button class="glass-button" aria-label="下一个精选" data-step="1"><i data-icon="ChevronRight"></i></button>
+      </div>
+    </section>
+    <div id="context" hidden></div>
+    <section aria-label="组件库">
+      <div class="toolbar">
+        <div id="categories" role="group" aria-label="组件分类"></div>
+        <label class="sort"><i data-icon="ArrowDownWideNarrow"></i><span id="sorttext">推荐排序</span><i data-icon="ChevronDown"></i>
+          <select aria-label="排序方式"><option>推荐排序</option><option>名称排序</option><option>官方优先</option><option>尺寸从小到大</option></select>
+        </label>
+      </div>
+      <span id="status" class="sr" role="status"></span>
+      <div id="grid"></div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <span>Aidle 组件市场　原型预览，含示例数据</span>
+    <a href="https://github.com/aidle-hub/registry" target="_blank" rel="noopener"><i data-icon="Github"></i>GitHub</a>
+  </footer>
+  <dialog aria-labelledby="detail-name"></dialog>
+</body>
+</html>
+

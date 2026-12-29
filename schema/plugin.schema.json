@@ -19,7 +19,7 @@
     "source": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["repo", "commit"],
+      "required": ["repo"],
       "properties": {
         "repo": {
           "type": "string",
@@ -28,7 +28,12 @@
         "commit": {
           "type": "string",
           "pattern": "^[0-9a-f]{40}$",
-          "description": "必须锁定完整 40 位 Git Commit SHA，禁止分支或 tag"
+          "description": "外部仓库必须锁定完整 40 位 Git Commit SHA，禁止分支或 tag"
+        },
+        "inRepo": {
+          "type": "boolean",
+          "default": false,
+          "description": "仅限官方示范组件（official=true）托管在本仓库子目录时使用，打包时自动取当前 HEAD SHA"
         },
         "path": {
           "type": "string",
