@@ -2,6 +2,7 @@
 dist/
 .tmp/
 *.aidlepkg
+*.tsbuildinfo
 
 # 严禁提交任何私钥、加密备份或仪式输出
 *.key

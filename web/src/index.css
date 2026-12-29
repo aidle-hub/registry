@@ -1,0 +1,75 @@
+:root {
+  --font-geist: "Geist", "Segoe UI Variable", "Microsoft YaHei UI", system-ui, sans-serif;
+  --font-inter: "Inter", "Segoe UI Variable", "Microsoft YaHei UI", system-ui, sans-serif;
+
+  /* Apple Liquid Glass × Aidle 光学语义材质（浅色瓷白玻璃） */
+  --glass-canvas-bg: #eef2f8;
+  --glass-card-bg: rgba(255, 255, 255, 0.72);
+  --glass-card-hover: rgba(255, 255, 255, 0.86);
+  --glass-bar-bg: rgba(255, 255, 255, 0.74);
+  --glass-border: rgba(15, 23, 42, 0.09);
+  --glass-inner-rim: rgba(255, 255, 255, 0.85);
+  --glass-chip-bg: rgba(15, 23, 42, 0.05);
+  --glass-shadow:
+    0 12px 34px rgba(15, 23, 42, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --glass-shadow-hero:
+    0 28px 70px rgba(15, 23, 42, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  --hero-ink-gradient: linear-gradient(180deg, #0f172a 0%, #334155 100%);
+  --aidle-accent-glow: rgba(50, 145, 255, 0.3);
+}
+
+:root[data-theme="dark"] {
+  --glass-canvas-bg: #070a12;
+  --glass-card-bg: rgba(19, 25, 40, 0.62);
+  --glass-card-hover: rgba(25, 33, 52, 0.76);
+  --glass-bar-bg: rgba(14, 19, 31, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-inner-rim: rgba(255, 255, 255, 0.16);
+  --glass-chip-bg: rgba(255, 255, 255, 0.07);
+  --glass-shadow:
+    0 18px 44px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --glass-shadow-hero:
+    0 34px 86px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  --hero-ink-gradient: linear-gradient(180deg, #ffffff 15%, rgba(203, 224, 255, 0.78) 100%);
+  --aidle-accent-glow: rgba(56, 189, 248, 0.36);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background-color: var(--glass-canvas-bg);
+  color: var(--foreground);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 与 Aidle 主控台同源的静止多层光学氛围画布 + 22px 精密点阵 */
+body {
+  background-image:
+    radial-gradient(62% 52% at 14% 4%, rgba(56, 189, 248, 0.24) 0%, transparent 64%),
+    radial-gradient(50% 46% at 86% 12%, rgba(167, 139, 250, 0.22) 0%, transparent 62%),
+    radial-gradient(56% 48% at 52% 96%, rgba(16, 185, 129, 0.14) 0%, transparent 62%),
+    radial-gradient(rgba(15, 23, 42, 0.055) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 22px 22px;
+  background-attachment: fixed;
+}
+
+:root[data-theme="dark"] body {
+  background-image:
+    radial-gradient(60% 48% at 14% 4%, rgba(50, 145, 255, 0.26) 0%, transparent 64%),
+    radial-gradient(50% 46% at 86% 10%, rgba(139, 92, 246, 0.22) 0%, transparent 62%),
+    radial-gradient(54% 48% at 50% 98%, rgba(20, 184, 166, 0.14) 0%, transparent 62%),
+    radial-gradient(rgba(255, 255, 255, 0.048) 1px, transparent 1px);
+}

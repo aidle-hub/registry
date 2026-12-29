@@ -1,0 +1,2393 @@
+<!doctype html>
+<html lang="zh-CN" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aidle 组件中心 UI 方案交互对比原型</title>
+    <style>
+      /* ==========================================================================
+         Aidle Design Tokens（同步自 Aidle UI&UX.md & apps/main-ui/src/styles.css）
+         ========================================================================== */
+      :root {
+        --aidle-font-sans: "Segoe UI Variable", "Segoe UI", "Microsoft YaHei UI", system-ui, sans-serif;
+        --aidle-font-mono: "Cascadia Mono", "Consolas", "Microsoft YaHei UI", monospace;
+
+        /* 基础尺度（4px 基准） */
+        --radius-card: 22px;
+        --radius-widget: 14px;
+        --radius-sub: 14px;
+        --radius-pill: 9999px;
+
+        /* 浅色语义 Token */
+        --aidle-canvas: #ebf0f7;
+        --aidle-surface: rgba(255, 255, 255, 0.72);
+        --aidle-surface-strong: rgba(255, 255, 255, 0.88);
+        --aidle-surface-subtle: rgba(255, 255, 255, 0.54);
+        --aidle-subrow: rgba(255, 255, 255, 0.56);
+        --aidle-chip-bg: rgba(15, 23, 42, 0.055);
+        --aidle-chip-hover: rgba(15, 23, 42, 0.095);
+        --aidle-border-subtle: rgba(15, 23, 42, 0.085);
+        --aidle-border-specular: rgba(255, 255, 255, 0.85);
+        --aidle-shadow-glass: 0 12px 32px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.88);
+        --aidle-shadow-hover: 0 18px 40px rgba(15, 23, 42, 0.13), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+
+        --aidle-text-primary: #0f172a;
+        --aidle-text-secondary: #475569;
+        --aidle-text-muted: #64748b;
+
+        --aidle-accent: #3291ff;
+        --aidle-accent-soft: rgba(50, 145, 255, 0.14);
+        --aidle-accent-glow: rgba(50, 145, 255, 0.32);
+
+        --aidle-ok: #047857;
+        --aidle-ok-bg: rgba(16, 185, 129, 0.14);
+        --aidle-warn: #9a5b08;
+        --aidle-warn-bg: rgba(245, 158, 11, 0.14);
+        --aidle-warn-border: rgba(245, 158, 11, 0.32);
+        --aidle-rose: #be123c;
+        --aidle-rose-bg: rgba(244, 63, 94, 0.12);
+
+        /* 金融涨跌语义（默认 A 股红涨绿跌） */
+        --aidle-up: #e11d48;
+        --aidle-up-bg: rgba(225, 29, 72, 0.12);
+        --aidle-down: #059669;
+        --aidle-down-bg: rgba(5, 150, 105, 0.12);
+      }
+
+      html.dark {
+        --aidle-canvas: #0b0e15;
+        --aidle-surface: rgba(20, 26, 40, 0.66);
+        --aidle-surface-strong: rgba(22, 28, 43, 0.88);
+        --aidle-surface-subtle: rgba(255, 255, 255, 0.055);
+        --aidle-subrow: rgba(20, 25, 38, 0.76);
+        --aidle-chip-bg: rgba(255, 255, 255, 0.075);
+        --aidle-chip-hover: rgba(255, 255, 255, 0.13);
+        --aidle-border-subtle: rgba(255, 255, 255, 0.095);
+        --aidle-border-specular: rgba(255, 255, 255, 0.18);
+        --aidle-shadow-glass: 0 14px 36px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        --aidle-shadow-hover: 0 20px 46px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+
+        --aidle-text-primary: #f4f6fb;
+        --aidle-text-secondary: #cbd5e1;
+        --aidle-text-muted: #8b98b0;
+
+        --aidle-ok: #6ee7b7;
+        --aidle-ok-bg: rgba(16, 185, 129, 0.16);
+        --aidle-warn: #fcd34d;
+        --aidle-warn-bg: rgba(245, 158, 11, 0.15);
+        --aidle-warn-border: rgba(245, 158, 11, 0.34);
+        --aidle-rose: #fda4af;
+        --aidle-rose-bg: rgba(244, 63, 94, 0.16);
+
+        --aidle-up: #fb7185;
+        --aidle-up-bg: rgba(251, 113, 133, 0.16);
+        --aidle-down: #34d399;
+        --aidle-down-bg: rgba(52, 211, 153, 0.16);
+      }
+
+      /* 隐蔽中性色模式（弱化高饱和涨跌色与高光描边，仅靠符号与字重区分） */
+      html.stealth {
+        --aidle-up: var(--aidle-text-secondary);
+        --aidle-up-bg: var(--aidle-chip-bg);
+        --aidle-down: var(--aidle-text-muted);
+        --aidle-down-bg: var(--aidle-chip-bg);
+        --aidle-accent: #64748b;
+        --aidle-accent-soft: rgba(100, 116, 139, 0.18);
+        --aidle-accent-glow: rgba(100, 116, 139, 0.2);
+        --aidle-border-specular: rgba(255, 255, 255, 0.08);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: var(--aidle-font-sans);
+        color: var(--aidle-text-primary);
+        background-color: var(--aidle-canvas);
+        -webkit-font-smoothing: antialiased;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      /* ── 主控台同源氛围光学画布 ── */
+      body {
+        background-image:
+          radial-gradient(62% 54% at 14% 8%, rgba(56, 189, 248, 0.24) 0%, transparent 66%),
+          radial-gradient(52% 48% at 86% 16%, rgba(167, 139, 250, 0.22) 0%, transparent 64%),
+          radial-gradient(56% 52% at 54% 96%, rgba(16, 185, 129, 0.14) 0%, transparent 62%),
+          radial-gradient(rgba(15, 23, 42, 0.065) 1px, transparent 1px);
+        background-size: 100% 100%, 100% 100%, 100% 100%, 22px 22px;
+        background-attachment: fixed;
+      }
+
+      html.dark body {
+        background-image:
+          radial-gradient(58% 52% at 12% 10%, rgba(50, 145, 255, 0.25) 0%, transparent 68%),
+          radial-gradient(50% 48% at 88% 18%, rgba(139, 92, 246, 0.22) 0%, transparent 65%),
+          radial-gradient(54% 52% at 52% 98%, rgba(20, 184, 166, 0.15) 0%, transparent 64%),
+          radial-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+      }
+
+      html.stealth body {
+        background-image: radial-gradient(rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+        background-size: 22px 22px;
+      }
+
+      .font-mono-num {
+        font-family: var(--aidle-font-mono);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      /* ── 液态玻璃基础材质 ── */
+      .glass-panel {
+        background: var(--aidle-surface);
+        border: 1px solid var(--aidle-border-subtle);
+        box-shadow: var(--aidle-shadow-glass);
+        backdrop-filter: blur(22px) saturate(165%);
+        -webkit-backdrop-filter: blur(22px) saturate(165%);
+      }
+
+      .glass-card {
+        background: var(--aidle-surface);
+        border: 1px solid var(--aidle-border-subtle);
+        border-radius: var(--radius-card);
+        box-shadow: var(--aidle-shadow-glass);
+        backdrop-filter: blur(20px) saturate(160%);
+        -webkit-backdrop-filter: blur(20px) saturate(160%);
+        transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+      }
+
+      .glass-card:hover {
+        transform: translateY(-2px);
+        border-color: color-mix(in srgb, var(--aidle-accent) 45%, var(--aidle-border-subtle));
+        box-shadow: var(--aidle-shadow-hover);
+      }
+
+      /* ── 模拟壁纸舞台（同步自 Aidle styles.css） ── */
+      .wallpaper-aurora {
+        background-color: #070b14;
+        background-image:
+          radial-gradient(55% 48% at 18% 22%, rgba(14, 165, 233, 0.44) 0%, transparent 65%),
+          radial-gradient(50% 52% at 82% 28%, rgba(99, 102, 241, 0.42) 0%, transparent 68%),
+          radial-gradient(58% 48% at 58% 84%, rgba(20, 184, 166, 0.32) 0%, transparent 64%),
+          linear-gradient(145deg, #070b14 0%, #0f172a 52%, #09131f 100%);
+      }
+
+      .wallpaper-office {
+        background-color: #e6ecf5;
+        background-image:
+          radial-gradient(60% 50% at 20% 18%, rgba(56, 189, 248, 0.3) 0%, transparent 62%),
+          radial-gradient(55% 55% at 84% 78%, rgba(196, 181, 253, 0.34) 0%, transparent 64%),
+          linear-gradient(rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+        background-size: 100% 100%, 100% 100%, 32px 24px, 32px 24px;
+      }
+
+      .wallpaper-prism {
+        background-color: #111322;
+        background-image:
+          radial-gradient(46% 50% at 18% 24%, rgba(244, 114, 182, 0.56) 0%, transparent 62%),
+          radial-gradient(48% 52% at 82% 20%, rgba(56, 189, 248, 0.58) 0%, transparent 64%),
+          radial-gradient(52% 48% at 52% 84%, rgba(250, 204, 21, 0.42) 0%, transparent 62%),
+          linear-gradient(135deg, #17153b 0%, #1e1b4b 45%, #0f172a 100%);
+      }
+
+      /* ==========================================================================
+         顶部原型对比控制器（悬浮条，仅用于方案对比体验）
+         ========================================================================== */
+      .proto-dock-wrap {
+        position: sticky;
+        top: 0;
+        z-index: 60;
+        padding: 10px 16px 6px;
+        background: linear-gradient(to bottom, var(--aidle-canvas) 65%, transparent);
+      }
+
+      .proto-dock {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 8px 12px;
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        border: 1px solid color-mix(in srgb, var(--aidle-accent) 30%, var(--aidle-border-subtle));
+      }
+
+      .proto-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--aidle-text-secondary);
+      }
+
+      .proto-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: var(--aidle-accent);
+        box-shadow: 0 0 10px var(--aidle-accent-glow);
+      }
+
+      .seg-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px;
+        border-radius: var(--radius-pill);
+        background: var(--aidle-chip-bg);
+        border: 1px solid var(--aidle-border-subtle);
+      }
+
+      .seg-btn {
+        border: 0;
+        background: transparent;
+        color: var(--aidle-text-secondary);
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 5px 12px;
+        border-radius: var(--radius-pill);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 150ms ease;
+      }
+
+      .seg-btn:hover {
+        color: var(--aidle-text-primary);
+      }
+
+      .seg-btn.active {
+        background: var(--aidle-accent);
+        color: #fff;
+        box-shadow: 0 2px 10px var(--aidle-accent-glow);
+      }
+
+      .seg-badge {
+        font-size: 10px;
+        padding: 1px 6px;
+        border-radius: var(--radius-pill);
+        background: rgba(255, 255, 255, 0.22);
+      }
+
+      .seg-btn:not(.active) .seg-badge {
+        background: var(--aidle-chip-hover);
+        color: var(--aidle-text-muted);
+      }
+
+      /* 方案特点说明条 */
+      .scheme-callout {
+        max-width: 1200px;
+        margin: 8px auto 0;
+        padding: 10px 16px;
+        border-radius: 14px;
+        background: var(--aidle-subrow);
+        border: 1px solid var(--aidle-border-subtle);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        font-size: 12px;
+        color: var(--aidle-text-secondary);
+      }
+
+      .scheme-callout strong {
+        color: var(--aidle-text-primary);
+      }
+
+      .scheme-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      /* ==========================================================================
+         通用容器与组件
+         ========================================================================== */
+      .container {
+        width: 100%;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+
+      .site-header {
+        margin-top: 12px;
+      }
+
+      .header-bar {
+        border-radius: 20px;
+        padding: 12px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .brand-name {
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .brand-sub {
+        font-size: 11.5px;
+        color: var(--aidle-text-muted);
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 2px;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 9px;
+        border-radius: var(--radius-pill);
+        font-size: 11px;
+        font-weight: 500;
+        background: var(--aidle-chip-bg);
+        color: var(--aidle-text-secondary);
+        white-space: nowrap;
+      }
+
+      .pill-ok {
+        background: var(--aidle-ok-bg);
+        color: var(--aidle-ok);
+      }
+
+      .pill-accent {
+        background: var(--aidle-accent-soft);
+        color: var(--aidle-accent);
+      }
+
+      .pill-warn {
+        background: var(--aidle-warn-bg);
+        color: var(--aidle-warn);
+      }
+
+      .pill-rose {
+        background: var(--aidle-rose-bg);
+        color: var(--aidle-rose);
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 34px;
+        padding: 0 14px;
+        border-radius: var(--radius-pill);
+        border: 1px solid var(--aidle-border-subtle);
+        background: var(--aidle-surface-strong);
+        color: var(--aidle-text-primary);
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 150ms ease;
+        white-space: nowrap;
+      }
+
+      .btn:hover {
+        background: var(--aidle-chip-hover);
+        border-color: color-mix(in srgb, var(--aidle-accent) 40%, var(--aidle-border-subtle));
+      }
+
+      .btn-primary {
+        background: var(--aidle-accent);
+        border-color: transparent;
+        color: #fff;
+        box-shadow: 0 4px 14px var(--aidle-accent-glow);
+      }
+
+      .btn-primary:hover {
+        background: color-mix(in srgb, var(--aidle-accent) 88%, #fff);
+        border-color: transparent;
+      }
+
+      .btn-sm {
+        height: 29px;
+        padding: 0 11px;
+        font-size: 11.5px;
+      }
+
+      .btn-ghost {
+        background: transparent;
+        border-color: transparent;
+        color: var(--aidle-text-secondary);
+      }
+
+      .btn-ghost:hover {
+        background: var(--aidle-chip-bg);
+        color: var(--aidle-text-primary);
+      }
+
+      .search-wrap {
+        position: relative;
+        flex: 1;
+        min-width: 240px;
+      }
+
+      .search-icon {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--aidle-text-muted);
+        pointer-events: none;
+      }
+
+      .search-input {
+        width: 100%;
+        height: 40px;
+        border-radius: var(--radius-pill);
+        border: 1px solid var(--aidle-border-subtle);
+        background: var(--aidle-surface);
+        color: var(--aidle-text-primary);
+        padding: 0 16px 0 40px;
+        font-family: inherit;
+        font-size: 13px;
+        outline: none;
+        backdrop-filter: blur(18px);
+        transition: border-color 150ms ease, box-shadow 150ms ease;
+      }
+
+      .search-input:focus {
+        border-color: var(--aidle-accent);
+        box-shadow: 0 0 0 3px var(--aidle-accent-soft);
+      }
+
+      .chip-btn {
+        height: 30px;
+        padding: 0 12px;
+        border-radius: var(--radius-pill);
+        border: 1px solid var(--aidle-border-subtle);
+        background: var(--aidle-surface-subtle);
+        color: var(--aidle-text-secondary);
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 150ms ease;
+      }
+
+      .chip-btn:hover {
+        color: var(--aidle-text-primary);
+        background: var(--aidle-chip-hover);
+      }
+
+      .chip-btn.active {
+        background: var(--aidle-accent);
+        border-color: transparent;
+        color: #fff;
+        box-shadow: 0 2px 10px var(--aidle-accent-glow);
+      }
+
+      .select-pill {
+        height: 34px;
+        border-radius: var(--radius-pill);
+        border: 1px solid var(--aidle-border-subtle);
+        background: var(--aidle-surface);
+        color: var(--aidle-text-primary);
+        padding: 0 12px;
+        font-family: inherit;
+        font-size: 12px;
+        outline: none;
+        cursor: pointer;
+      }
+
+      /* ==========================================================================
+         微型桌面小组件真实预览（液态玻璃浮于模拟壁纸之上）
+         ========================================================================== */
+      .widget-stage {
+        position: relative;
+        height: 152px;
+        border-radius: 16px;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+      }
+
+      .stage-badge {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        font-size: 10px;
+        padding: 2px 8px;
+        border-radius: var(--radius-pill);
+        background: rgba(11, 14, 21, 0.56);
+        color: rgba(255, 255, 255, 0.88);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+      }
+
+      .stage-size {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        font-size: 10px;
+        padding: 2px 8px;
+        border-radius: var(--radius-pill);
+        background: rgba(11, 14, 21, 0.46);
+        color: rgba(255, 255, 255, 0.78);
+        backdrop-filter: blur(8px);
+      }
+
+      .mini-widget {
+        background: rgba(16, 22, 36, 0.62);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+        backdrop-filter: blur(18px) saturate(160%);
+        color: #f8fafc;
+        border-radius: var(--radius-widget);
+        padding: 10px 12px;
+        width: 100%;
+        max-width: 248px;
+      }
+
+      .wallpaper-office .mini-widget {
+        background: rgba(255, 255, 255, 0.72);
+        border-color: rgba(255, 255, 255, 0.85);
+        box-shadow: 0 10px 26px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+        color: #0f172a;
+      }
+
+      .mini-widget.capsule {
+        border-radius: var(--radius-pill);
+        padding: 8px 16px;
+        max-width: 240px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .mw-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 11.5px;
+        padding: 3px 0;
+      }
+
+      .mw-up {
+        color: var(--aidle-up);
+        background: var(--aidle-up-bg);
+        padding: 1px 6px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 10.5px;
+      }
+
+      .mw-down {
+        color: var(--aidle-down);
+        background: var(--aidle-down-bg);
+        padding: 1px 6px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 10.5px;
+      }
+
+      .mw-muted {
+        opacity: 0.68;
+        font-size: 10.5px;
+      }
+
+      .mw-bar-track {
+        height: 5px;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.28);
+        overflow: hidden;
+        margin-top: 4px;
+      }
+
+      .mw-bar-fill {
+        height: 100%;
+        border-radius: 999px;
+        background: var(--aidle-accent);
+      }
+
+      /* ==========================================================================
+         方案 A：视觉陈列型（Raycast Store + Stream Deck 融合）
+         ========================================================================== */
+      .hero-a {
+        margin-top: 18px;
+        border-radius: 26px;
+        padding: 28px;
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 24px;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .hero-a h1 {
+        margin: 10px 0 10px;
+        font-size: 28px;
+        line-height: 1.25;
+        letter-spacing: -0.02em;
+      }
+
+      .hero-a p {
+        margin: 0 0 18px;
+        color: var(--aidle-text-secondary);
+        font-size: 13.5px;
+        max-width: 520px;
+      }
+
+      .hero-showcase {
+        border-radius: 20px;
+        padding: 18px;
+        min-height: 208px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+      }
+
+      .grid-a {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+      }
+
+      .card-a {
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        cursor: pointer;
+      }
+
+      .card-a-body {
+        padding: 0 4px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        flex: 1;
+      }
+
+      .card-a-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .card-a-title {
+        font-size: 15px;
+        font-weight: 700;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+
+      .card-a-desc {
+        margin: 0;
+        font-size: 12.5px;
+        color: var(--aidle-text-secondary);
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .card-a-foot {
+        padding: 10px 4px 2px;
+        border-top: 1px solid var(--aidle-border-subtle);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .author-mini {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 11.5px;
+        color: var(--aidle-text-muted);
+      }
+
+      .avatar {
+        width: 20px;
+        height: 20px;
+        border-radius: 999px;
+        display: inline-grid;
+        place-items: center;
+        font-size: 10px;
+        font-weight: 700;
+        color: #fff;
+        background: linear-gradient(135deg, #3291ff, #6366f1);
+      }
+
+      /* ==========================================================================
+         方案 B：极客安全目录型（Magpie + Zed / Alfred 融合）
+         ========================================================================== */
+      .trust-strip {
+        margin-top: 16px;
+        border-radius: 16px;
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        font-size: 12px;
+      }
+
+      .filter-bar-b {
+        margin-top: 14px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .list-b {
+        margin-top: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .row-b {
+        border-radius: 18px;
+        padding: 14px 18px;
+        display: grid;
+        grid-template-columns: 44px minmax(0, 1.5fr) minmax(0, 1.1fr) auto;
+        align-items: center;
+        gap: 16px;
+        cursor: pointer;
+      }
+
+      .icon-tile {
+        width: 44px;
+        height: 44px;
+        border-radius: 13px;
+        display: grid;
+        place-items: center;
+        background: var(--aidle-accent-soft);
+        color: var(--aidle-accent);
+        border: 1px solid color-mix(in srgb, var(--aidle-accent) 26%, transparent);
+        flex-shrink: 0;
+      }
+
+      .row-b-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        font-size: 14.5px;
+        font-weight: 700;
+      }
+
+      .row-b-desc {
+        margin: 4px 0 0;
+        font-size: 12.5px;
+        color: var(--aidle-text-secondary);
+      }
+
+      .row-b-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        justify-content: flex-start;
+      }
+
+      /* ==========================================================================
+         方案 C：混合推荐版（Aidle 专属融合）
+         ========================================================================== */
+      .hero-c {
+        margin-top: 16px;
+        border-radius: 24px;
+        padding: 20px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        flex-wrap: wrap;
+      }
+
+      .hero-c h1 {
+        margin: 0 0 6px;
+        font-size: 21px;
+        letter-spacing: -0.015em;
+      }
+
+      .hero-c p {
+        margin: 0;
+        font-size: 12.5px;
+        color: var(--aidle-text-secondary);
+      }
+
+      .quick-stats {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .stat-chip {
+        padding: 8px 14px;
+        border-radius: 14px;
+        background: var(--aidle-subrow);
+        border: 1px solid var(--aidle-border-subtle);
+        display: flex;
+        flex-direction: column;
+        min-width: 104px;
+      }
+
+      .stat-num {
+        font-size: 16px;
+        font-weight: 700;
+      }
+
+      .stat-label {
+        font-size: 11px;
+        color: var(--aidle-text-muted);
+      }
+
+      .toolbar-c {
+        margin-top: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .toolbar-c-top {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .toolbar-c-bottom {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .chips-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      /* 社区发现警示条 */
+      .discover-banner {
+        margin-top: 16px;
+        border-radius: 18px;
+        padding: 14px 18px;
+        background: var(--aidle-warn-bg);
+        border: 1px solid var(--aidle-warn-border);
+        color: var(--aidle-warn);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        font-size: 12.5px;
+      }
+
+      .discover-banner p {
+        margin: 4px 0 0;
+        opacity: 0.92;
+      }
+
+      .grid-discover {
+        margin-top: 14px;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      /* ==========================================================================
+         详情展示层：双栏液态玻璃模态框（方案 A & C） + 右侧安全抽屉（方案 B）
+         ========================================================================== */
+      .overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 90;
+        background: rgba(5, 8, 15, 0.56);
+        backdrop-filter: blur(8px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .overlay.drawer-mode {
+        justify-content: flex-end;
+        padding: 12px;
+      }
+
+      .modal-dual {
+        width: min(920px, 100%);
+        max-height: 88vh;
+        border-radius: 26px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .drawer-sheet {
+        width: min(560px, 100%);
+        height: calc(100vh - 24px);
+        border-radius: 24px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .modal-head {
+        padding: 16px 22px;
+        border-bottom: 1px solid var(--aidle-border-subtle);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .modal-body-dual {
+        display: grid;
+        grid-template-columns: 1.25fr 0.85fr;
+        gap: 20px;
+        padding: 20px 22px;
+        overflow-y: auto;
+      }
+
+      .drawer-body {
+        padding: 18px 20px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        flex: 1;
+      }
+
+      .detail-box {
+        border-radius: 16px;
+        padding: 14px;
+        background: var(--aidle-subrow);
+        border: 1px solid var(--aidle-border-subtle);
+      }
+
+      .detail-box-title {
+        font-size: 11.5px;
+        font-weight: 700;
+        color: var(--aidle-text-muted);
+        margin: 0 0 8px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .url-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 6px 10px;
+        border-radius: 10px;
+        background: var(--aidle-chip-bg);
+        font-size: 11px;
+        color: var(--aidle-text-secondary);
+      }
+
+      .code-kv {
+        font-size: 11px;
+        color: var(--aidle-text-secondary);
+        line-height: 1.7;
+        word-break: break-all;
+      }
+
+      /* 滑动确认条（还原 Aidle GlassSlideToConfirm 概念） */
+      .slide-confirm {
+        position: relative;
+        height: 42px;
+        border-radius: var(--radius-pill);
+        background: var(--aidle-accent-soft);
+        border: 1px solid color-mix(in srgb, var(--aidle-accent) 40%, transparent);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--aidle-accent);
+        cursor: pointer;
+        user-select: none;
+        overflow: hidden;
+        transition: all 180ms ease;
+      }
+
+      .slide-confirm:hover {
+        background: color-mix(in srgb, var(--aidle-accent) 22%, transparent);
+      }
+
+      .slide-confirm.confirmed {
+        background: var(--aidle-ok-bg);
+        border-color: var(--aidle-ok);
+        color: var(--aidle-ok);
+      }
+
+      .slide-knob {
+        position: absolute;
+        left: 4px;
+        top: 4px;
+        width: 32px;
+        height: 32px;
+        border-radius: var(--radius-pill);
+        background: var(--aidle-accent);
+        color: #fff;
+        display: grid;
+        place-items: center;
+        box-shadow: 0 2px 10px var(--aidle-accent-glow);
+        transition: left 220ms ease, background 220ms ease;
+      }
+
+      .slide-confirm.confirmed .slide-knob {
+        left: calc(100% - 36px);
+        background: var(--aidle-ok);
+      }
+
+      .site-footer {
+        margin: 42px 0 28px;
+        padding-top: 18px;
+        border-top: 1px solid var(--aidle-border-subtle);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        font-size: 12px;
+        color: var(--aidle-text-muted);
+      }
+
+      .footer-links {
+        display: flex;
+        gap: 14px;
+      }
+
+      .footer-links a {
+        color: var(--aidle-text-secondary);
+        text-decoration: none;
+      }
+
+      .footer-links a:hover {
+        color: var(--aidle-accent);
+      }
+
+      /* 响应式 */
+      @media (max-width: 980px) {
+        .grid-a,
+        .grid-discover {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .hero-a {
+          grid-template-columns: 1fr;
+        }
+        .row-b {
+          grid-template-columns: 44px minmax(0, 1fr);
+        }
+        .modal-body-dual {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .grid-a,
+        .grid-discover {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* Toast 提示 */
+      .toast {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 120;
+        padding: 10px 18px;
+        border-radius: var(--radius-pill);
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--aidle-text-primary);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ==================== 顶部方案对比切换器 ==================== -->
+    <div class="proto-dock-wrap">
+      <div class="proto-dock glass-panel">
+        <div class="proto-label">
+          <span class="proto-dot"></span>
+          <span>原型对比控制台</span>
+        </div>
+
+        <div class="seg-group" role="tablist" aria-label="设计方案切换">
+          <button class="seg-btn" data-scheme="A" type="button">
+            <span class="seg-badge">A</span> 视觉陈列型
+          </button>
+          <button class="seg-btn" data-scheme="B" type="button">
+            <span class="seg-badge">B</span> 极客安全目录
+          </button>
+          <button class="seg-btn active" data-scheme="C" type="button">
+            <span class="seg-badge">C</span> 混合推荐版
+          </button>
+        </div>
+
+        <div class="seg-group" role="group" aria-label="Aidle 外观主题切换">
+          <button class="seg-btn" data-theme="light" type="button">浅色玻璃</button>
+          <button class="seg-btn active" data-theme="dark" type="button">深色玻璃</button>
+          <button class="seg-btn" data-theme="stealth" type="button">隐蔽中性色</button>
+        </div>
+      </div>
+
+      <div id="scheme-callout" class="scheme-callout"></div>
+    </div>
+
+    <!-- ==================== 站点主壳 ==================== -->
+    <div class="container">
+      <header class="site-header">
+        <div class="header-bar glass-panel">
+          <div class="brand">
+            <!-- Aidle 官方 C1 冰雾偷窥猫 SVG Logo -->
+            <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true">
+              <defs>
+                <clipPath id="aidle-clip">
+                  <rect x="2" y="2" width="60" height="60" rx="13.2" ry="13.2" />
+                </clipPath>
+                <linearGradient id="aidle-ice" x1="0" y1="0" x2="0.18" y2="1">
+                  <stop offset="0%" stop-color="#f0f6ff" />
+                  <stop offset="52%" stop-color="#e0ebfc" />
+                  <stop offset="100%" stop-color="#cce0f8" />
+                </linearGradient>
+                <linearGradient id="aidle-cat" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#141c2f" />
+                  <stop offset="100%" stop-color="#0d1322" />
+                </linearGradient>
+                <linearGradient id="aidle-eye" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#7ce4ff" />
+                  <stop offset="58%" stop-color="#38bdf8" />
+                  <stop offset="100%" stop-color="#0ea5e9" />
+                </linearGradient>
+                <linearGradient id="aidle-rim" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
+                  <stop offset="55%" stop-color="#ffffff" stop-opacity="0.45" />
+                  <stop offset="100%" stop-color="#dbeafe" stop-opacity="0.32" />
+                </linearGradient>
+              </defs>
+              <g clip-path="url(#aidle-clip)">
+                <rect x="2" y="2" width="60" height="60" fill="url(#aidle-ice)" />
+                <path
+                  fill="url(#aidle-cat)"
+                  d="M3.6 62 L13.1 17.2 C13.7 14.6 15.9 14.4 17.2 16.4 L24.9 29.1 C28.2 28.0 35.8 28.0 39.1 29.1 L46.8 16.4 C48.1 14.4 50.3 14.6 50.9 17.2 L60.4 62 Z"
+                />
+                <path
+                  fill="url(#aidle-eye)"
+                  d="M14.7 45.2 L26.3 45.2 C27.4 45.2 28.0 46.0 27.6 47.2 C26.6 50.4 23.9 52.4 20.5 52.4 C17.1 52.4 14.4 50.4 13.4 47.2 C13.0 46.0 13.6 45.2 14.7 45.2 Z"
+                />
+                <path
+                  fill="url(#aidle-eye)"
+                  d="M37.7 45.2 L49.3 45.2 C50.4 45.2 51.0 46.0 50.6 47.2 C49.6 50.4 46.9 52.4 43.5 52.4 C40.1 52.4 37.4 50.4 36.4 47.2 C36.0 46.0 36.6 45.2 37.7 45.2 Z"
+                />
+                <rect
+                  x="3"
+                  y="3"
+                  width="58"
+                  height="58"
+                  rx="12.2"
+                  ry="12.2"
+                  fill="none"
+                  stroke="url(#aidle-rim)"
+                  stroke-width="1.6"
+                />
+              </g>
+              <rect
+                x="2.4"
+                y="2.4"
+                width="59.2"
+                height="59.2"
+                rx="12.8"
+                ry="12.8"
+                fill="none"
+                stroke="#8eaad0"
+                stroke-opacity="0.52"
+                stroke-width="1"
+              />
+            </svg>
+            <div>
+              <div class="brand-name">
+                <span>Aidle 组件中心</span>
+                <span class="pill pill-ok font-mono-num">Ed25519 已验签 #42</span>
+              </div>
+              <div class="brand-sub">
+                <span>人工源码审核</span>
+                <span>确定性打包</span>
+                <span>桌面液态玻璃组件</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="seg-group" role="tablist" aria-label="市场与发现切换">
+            <button id="tab-registry" class="seg-btn active" type="button">
+              组件市场 <span class="seg-badge font-mono-num" id="count-registry">6</span>
+            </button>
+            <button id="tab-discover" class="seg-btn" type="button">
+              社区发现 <span class="seg-badge font-mono-num" id="count-discover">4</span>
+            </button>
+          </div>
+
+          <div style="display: flex; gap: 8px; align-items: center">
+            <button class="btn btn-sm" id="btn-copy-topic" type="button">投稿指南</button>
+            <button class="btn btn-primary btn-sm" id="btn-download-client" type="button">下载 Aidle</button>
+          </div>
+        </div>
+      </header>
+
+      <main id="app-main"></main>
+
+      <footer class="site-footer">
+        <span>Aidle Registry 所有上架包均在客户端本地校验 Ed25519 签名与逐文件 SHA-256</span>
+        <div class="footer-links font-mono-num">
+          <a href="#index">index.json</a>
+          <a href="#keyring">keyring.json</a>
+          <a href="#revoked">revoked.json</a>
+          <a href="#github">GitHub</a>
+        </div>
+      </footer>
+    </div>
+
+    <!-- 详情弹窗 / 右侧抽屉容器 -->
+    <div id="detail-overlay" class="overlay hidden" role="dialog" aria-modal="true"></div>
+    <div id="toast" class="toast glass-panel hidden"></div>
+
+    <script>
+      /* ==========================================================================
+         模拟真实 Aidle 桌面组件数据（贴合 aidle-registry index.json 与 discover.json）
+         ========================================================================== */
+      const CATEGORY_LABELS = {
+        all: "全部",
+        finance: "金融",
+        time: "时间",
+        productivity: "效率",
+        system: "系统",
+        ai: "AI",
+        info: "信息",
+        dev: "开发者",
+      };
+
+      const PLUGINS = [
+        {
+          id: "com.aidle.ashare",
+          name: "A 股自选行情",
+          latest: "1.4.2",
+          official: true,
+          verified: true,
+          license: "MIT",
+          author: { name: "Aidle Official", github: "aidle-hub", initials: "AO" },
+          category: ["finance"],
+          formFactor: "紧凑卡片",
+          sizeLabel: "240 × 124",
+          wallpaper: "wallpaper-aurora",
+          downloads: 12840,
+          updatedAt: "2026-12-26",
+          description: "极低存在感的桌面 A 股自选监控，支持红绿切换、隐蔽中性色模式与分时迷你走势。",
+          permissionNotes: "仅向宿主 quote 数据通道订阅公开行情快照，不直连第三方未知域名，不上传持仓数据。",
+          permissions: {
+            data: ["quote"],
+            network: [],
+            storage: true,
+            notify: true,
+          },
+          readme: [
+            "专为工位隐蔽看盘设计的液态玻璃小组件，自动继承 Aidle 全局透明度与失焦淡化设置。",
+            "支持极简胶囊轮播与多股紧凑卡片两种档位，开启隐蔽中性色后自动隐藏红绿色块，仅用 ▲ / ▼ 符号指示涨跌。",
+            "支持自定义阈值静默提醒（边框微闪不弹窗），老板键 0ms 瞬间隐藏。"
+          ],
+          versions: [
+            { version: "1.4.2", date: "2026-12-26", sizeKb: 42, commit: "9f84b2c71e0a4c8d12b5e6f7a8b9c0d1e2f3a4b5", sha256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" },
+            { version: "1.4.0", date: "2026-12-10", sizeKb: 40, commit: "3a11d9f0e2c845b190ab72c6d4e5f6a7b8c9d0e1", sha256: "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92" }
+          ],
+          previewType: "ashare",
+        },
+        {
+          id: "com.aidle.time-countdown",
+          name: "专注倒计时与下班钟",
+          latest: "1.2.0",
+          official: true,
+          verified: true,
+          license: "MIT",
+          author: { name: "Aidle Official", github: "aidle-hub", initials: "AO" },
+          category: ["time", "productivity"],
+          formFactor: "极简胶囊",
+          sizeLabel: "220 × 36",
+          wallpaper: "wallpaper-office",
+          downloads: 9420,
+          updatedAt: "2026-12-24",
+          description: "零联网纯本地组件，提供毫秒级抢购校准、番茄钟计时与自定义发薪下班倒计时。",
+          permissionNotes: "纯本地静态运行，仅读取宿主 time 数据通道，零外部网络请求。",
+          permissions: {
+            data: ["time"],
+            network: [],
+            storage: true,
+            notify: true,
+          },
+          readme: [
+            "纯本地运行，零网络权限，零后台轮询。",
+            "全数字采用等宽字体与 tabular-nums 排版，秒针跳动不抖动，支持吸附到桌面边缘作为 32px 极简胶囊。"
+          ],
+          versions: [
+            { version: "1.2.0", date: "2026-12-24", sizeKb: 26, commit: "5c22e8a1b4d790f1234567890abcdef123456789", sha256: "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b" }
+          ],
+          previewType: "countdown",
+        },
+        {
+          id: "com.aidle.rift-quickchat",
+          name: "Rift 悬浮快问",
+          latest: "0.9.5",
+          official: true,
+          verified: true,
+          license: "Apache-2.0",
+          author: { name: "Aidle Official", github: "aidle-hub", initials: "AO" },
+          category: ["ai", "productivity"],
+          formFactor: "紧凑卡片",
+          sizeLabel: "260 × 136",
+          wallpaper: "wallpaper-prism",
+          downloads: 7180,
+          updatedAt: "2026-12-28",
+          description: "全局热键唤起的极简桌面 AI 对话浮窗，直连本地网关或自定义兼容接口，随问随隐。",
+          permissionNotes: "仅允许访问用户配置的本机回环地址 127.0.0.1:8787 与自定义快捷键唤起。",
+          permissions: {
+            data: [],
+            network: ["http://127.0.0.1:8787"],
+            storage: true,
+            hotkey: true,
+            clipboardWrite: true,
+          },
+          readme: [
+            "支持对接 Magpie / Ollama / 本地代理网关，按快捷键呼出玻璃输入框，Esc 瞬间收起。",
+            "回复支持一键写入剪贴板，适合写代码与查资料时随时提问。"
+          ],
+          versions: [
+            { version: "0.9.5", date: "2026-12-28", sizeKb: 58, commit: "7d33f1b9c6e204a567890123456789abcdef0123", sha256: "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce" }
+          ],
+          previewType: "quickchat",
+        },
+        {
+          id: "linus.syspulse",
+          name: "SysPulse 系统脉搏",
+          latest: "1.1.3",
+          official: false,
+          verified: true,
+          license: "MIT",
+          author: { name: "Linus Chen", github: "linuschen", initials: "LC" },
+          category: ["system", "dev"],
+          formFactor: "紧凑卡片",
+          sizeLabel: "230 × 108",
+          wallpaper: "wallpaper-aurora",
+          downloads: 5390,
+          updatedAt: "2026-12-22",
+          description: "以极简进度条实时显示 CPU、内存占用与网速吞吐，空闲时几乎零功耗。",
+          permissionNotes: "仅读取宿主 system 通道的聚合性能指标，无任何联网与磁盘读取权限。",
+          permissions: {
+            data: ["system"],
+            network: [],
+            storage: false,
+          },
+          readme: [
+            "利用 Aidle 宿主原生系统数据通道采样，无需额外后台守护进程。",
+            "支持横条极简与双栏数字卡片两种排版，完美适配深浅双色壁纸。"
+          ],
+          versions: [
+            { version: "1.1.3", date: "2026-12-22", sizeKb: 19, commit: "1b99a4c6d8e023f4567890abcdef1234567890ab", sha256: "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35" }
+          ],
+          previewType: "syspulse",
+        },
+        {
+          id: "mika.token-meter",
+          name: "AI 额度与 Token 仪表",
+          latest: "0.8.1",
+          official: false,
+          verified: true,
+          license: "MIT",
+          author: { name: "Mika", github: "mikadev", initials: "MK" },
+          category: ["ai", "dev"],
+          formFactor: "紧凑卡片",
+          sizeLabel: "248 × 118",
+          wallpaper: "wallpaper-prism",
+          downloads: 4610,
+          updatedAt: "2026-12-27",
+          description: "对接 Magpie 本地网关，直观展示今日 Token 消耗、预估花费与缓存命中率。",
+          permissionNotes: "仅请求本机 Magpie 网关统计端点 127.0.0.1:4141，不发送任何对话内容。",
+          permissions: {
+            data: [],
+            network: ["http://127.0.0.1:4141"],
+            storage: true,
+          },
+          readme: [
+            "为重度 AI 编程用户打造，在桌面角落实时盯住 Claude / Codex / Gemini 订阅重置倒计时与当日估算花费。",
+            "所有数据在本地通过 Magpie 网关聚合，不经过任何云端中转。"
+          ],
+          versions: [
+            { version: "0.8.1", date: "2026-12-27", sizeKb: 31, commit: "a2c4e68013579bdf2468ace013579bdf2468ace0", sha256: "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a" }
+          ],
+          previewType: "token",
+        },
+        {
+          id: "sora.weather-glass",
+          name: "晴雨微窗 Weather",
+          latest: "1.0.4",
+          official: false,
+          verified: false,
+          license: "MIT",
+          author: { name: "Sora", github: "sora-ui", initials: "SR" },
+          category: ["info"],
+          formFactor: "极简胶囊",
+          sizeLabel: "210 × 44",
+          wallpaper: "wallpaper-office",
+          downloads: 2940,
+          updatedAt: "2026-12-19",
+          description: "轻盈的桌面实时气温与未来两小时降雨提示，自动匹配当前系统浅深主题。",
+          permissionNotes: "按用户手动填写的城市坐标请求 api.open-meteo.com 获取公开气象预报。",
+          permissions: {
+            data: [],
+            network: ["https://api.open-meteo.com"],
+            storage: true,
+          },
+          readme: [
+            "使用免密钥开源气象 API（Open-Meteo），手动输入城市即可，不申请定位权限。",
+            "即将降雨前 30 分钟胶囊边缘会柔和提示。"
+          ],
+          versions: [
+            { version: "1.0.4", date: "2026-12-19", sizeKb: 22, commit: "f0e1d2c3b4a5968778695a4b3c2d1e0f9a8b7c6d", sha256: "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d" }
+          ],
+          previewType: "weather",
+        },
+      ];
+
+      const DISCOVER_REPOS = [
+        {
+          name: "aidle-crypto-ticker",
+          fullName: "kaito/aidle-crypto-ticker",
+          owner: "kaito",
+          description: "极简 BTC / ETH 24h 涨跌胶囊组件，支持 Binance 公开行情 WebSocket。",
+          stars: 148,
+          license: "MIT",
+          updatedAt: "2026-12-27",
+          registeredId: null,
+        },
+        {
+          name: "aidle-syspulse",
+          fullName: "linuschen/aidle-syspulse",
+          owner: "linuschen",
+          description: "SysPulse 系统脉搏官方源码仓库，已通过人工审核并上架组件市场。",
+          stars: 215,
+          license: "MIT",
+          updatedAt: "2026-12-22",
+          registeredId: "linus.syspulse",
+        },
+        {
+          name: "aidle-obsidian-daily",
+          fullName: "yuna/aidle-obsidian-daily",
+          owner: "yuna",
+          description: "在桌面只读展示 Obsidian 今日待办清单，自动监听本地 Markdown 变更。",
+          stars: 96,
+          license: "MIT",
+          updatedAt: "2026-12-25",
+          registeredId: null,
+        },
+        {
+          name: "aidle-github-pr-radar",
+          fullName: "devbox/aidle-github-pr-radar",
+          owner: "devbox",
+          description: "盯住分配给你的 GitHub PR 与 CI 构建状态，构建失败时边框静默提示。",
+          stars: 74,
+          license: "Apache-2.0",
+          updatedAt: "2026-12-21",
+          registeredId: null,
+        },
+      ];
+
+      /* ==========================================================================
+         状态管理
+         ========================================================================== */
+      const state = {
+        scheme: "C", // A | B | C
+        theme: "dark", // light | dark | stealth
+        tab: "registry", // registry | discover
+        viewModeC: "cards", // cards | list (方案 C 可切换)
+        category: "all",
+        trustFilter: "all", // all | official | verified
+        permFilter: "all", // all | offline
+        sortBy: "popular", // popular | recent | name
+        query: "",
+        discoverQuery: "",
+        selectedId: null,
+        detailWallpaper: "wallpaper-aurora",
+      };
+
+      const SCHEME_META = {
+        A: {
+          title: "方案 A  视觉陈列型（Raycast Store 与 Stream Deck 融合）",
+          desc: "把桌面小组件当作视觉作品展示：大屏 Hero 舞台 + 每张卡片顶部真实壁纸实时渲染小组件形态，详情采用宽屏左图右元数据双栏。",
+          tags: ["所见即所得封面", "强桌面组件颜值", "宽屏双栏详情"],
+        },
+        B: {
+          title: "方案 B  极客安全目录型（Magpie 与 Zed / Alfred 融合）",
+          desc: "极高信息密度与安全透明优先：精炼验签状态条 + 多维权限/信任组合过滤 + 紧凑扫描列表，点击右侧滑出 Magpie 风格安全预览抽屉。",
+          tags: ["极速筛选扫描", "零联网权限直滤", "Magpie 右侧安全预览抽屉"],
+        },
+        C: {
+          title: "方案 C  混合推荐版（Aidle 液态玻璃专属融合）",
+          desc: "兼顾桌面小组件视觉吸引力与安全审计效率：轻量统计 Hero + 多维筛选 + 卡片/列表一键切换 + 支持切换深浅壁纸的双栏安全详情弹窗。",
+          tags: ["视觉与效率兼得", "卡片列表双视图", "壁纸实时预览 + 安全滑动确认"],
+        },
+      };
+
+      /* ==========================================================================
+         图标与微型桌面组件渲染器
+         ========================================================================== */
+      function renderMiniWidget(type) {
+        if (type === "ashare") {
+          return `
+            <div class="mini-widget">
+              <div class="mw-row">
+                <span style="font-weight:700">贵州茅台 <span class="mw-muted font-mono-num">600519</span></span>
+                <span class="mw-up font-mono-num">▲ +2.18%</span>
+              </div>
+              <div class="mw-row">
+                <span style="font-weight:700">宁德时代 <span class="mw-muted font-mono-num">300750</span></span>
+                <span class="mw-down font-mono-num">▼ -0.64%</span>
+              </div>
+              <div class="mw-row">
+                <span style="font-weight:700">中芯国际 <span class="mw-muted font-mono-num">688981</span></span>
+                <span class="mw-up font-mono-num">▲ +4.35%</span>
+              </div>
+            </div>`;
+        }
+        if (type === "countdown") {
+          return `
+            <div class="mini-widget capsule">
+              <span style="font-size:11.5px;font-weight:600">距离下班</span>
+              <span class="font-mono-num" style="font-size:14px;font-weight:700;color:var(--aidle-accent)">01:42:18</span>
+            </div>`;
+        }
+        if (type === "quickchat") {
+          return `
+            <div class="mini-widget">
+              <div style="font-size:10.5px;opacity:0.72;margin-bottom:6px">Rift 本地对话  Ctrl + Space</div>
+              <div style="font-size:11.5px;padding:6px 8px;border-radius:9px;background:rgba(255,255,255,0.09)">
+                帮我把这段 SQL 改成按天聚合...
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:10px;opacity:0.75">
+                <span>Claude Sonnet</span>
+                <span class="font-mono-num">127.0.0.1:8787</span>
+              </div>
+            </div>`;
+        }
+        if (type === "syspulse") {
+          return `
+            <div class="mini-widget">
+              <div class="mw-row">
+                <span>CPU</span>
+                <span class="font-mono-num" style="font-weight:700">18.4%</span>
+              </div>
+              <div class="mw-bar-track"><div class="mw-bar-fill" style="width:24%"></div></div>
+              <div class="mw-row" style="margin-top:6px">
+                <span>内存</span>
+                <span class="font-mono-num" style="font-weight:700">14.2 / 32 GB</span>
+              </div>
+              <div class="mw-bar-track"><div class="mw-bar-fill" style="width:45%;background:#38bdf8"></div></div>
+            </div>`;
+        }
+        if (type === "token") {
+          return `
+            <div class="mini-widget">
+              <div class="mw-row">
+                <span style="font-weight:700">今日估算花费</span>
+                <span class="font-mono-num" style="font-weight:700;color:var(--aidle-accent)">$4.82</span>
+              </div>
+              <div class="mw-row mw-muted">
+                <span>缓存命中率</span>
+                <span class="font-mono-num">84.6%</span>
+              </div>
+              <div class="mw-bar-track"><div class="mw-bar-fill" style="width:85%;background:#10b981"></div></div>
+            </div>`;
+        }
+        return `
+          <div class="mini-widget capsule">
+            <span style="font-size:12px;font-weight:600">上海 多云</span>
+            <span class="font-mono-num" style="font-size:14px;font-weight:700">14°C</span>
+          </div>`;
+      }
+
+      function iconSvg(type) {
+        const map = {
+          ashare: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>`,
+          countdown: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M9 2h6"/></svg>`,
+          quickchat: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
+          syspulse: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`,
+          token: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 15h4"/><path d="M7 10h10"/></svg>`,
+          weather: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>`,
+        };
+        return map[type] || map.weather;
+      }
+
+      function summarizePerms(perms = {}) {
+        const list = [];
+        for (const d of perms.data || []) list.push({ label: `数据 ${d}`, sensitive: d === "quote" || d === "system" });
+        for (const n of perms.network || []) list.push({ label: `联网 ${n.replace(/^https?:\/\//, "")}`, sensitive: true });
+        if (perms.hotkey) list.push({ label: "全局快捷键", sensitive: true });
+        if (perms.clipboardWrite) list.push({ label: "写入剪贴板", sensitive: true });
+        if (perms.storage) list.push({ label: "本地存储", sensitive: false });
+        if (perms.notify) list.push({ label: "静默提醒", sensitive: false });
+        return list;
+      }
+
+      function isZeroNetwork(p) {
+        return !(p.permissions?.network && p.permissions.network.length > 0);
+      }
+
+      function trustBadgeHtml(p) {
+        if (p.official) return `<span class="pill pill-ok">官方审核</span>`;
+        if (p.verified) return `<span class="pill pill-accent">认证作者</span>`;
+        return `<span class="pill">社区审核</span>`;
+      }
+
+      function getFilteredPlugins() {
+        const q = state.query.trim().toLowerCase();
+        let list = PLUGINS.filter((p) => {
+          if (state.category !== "all" && !p.category.includes(state.category)) return false;
+          if (state.trustFilter === "official" && !p.official) return false;
+          if (state.trustFilter === "verified" && !p.verified) return false;
+          if (state.permFilter === "offline" && !isZeroNetwork(p)) return false;
+          if (!q) return true;
+          return [p.id, p.name, p.description, p.author.name, p.author.github].join(" ").toLowerCase().includes(q);
+        });
+        if (state.sortBy === "popular") list = [...list].sort((a, b) => b.downloads - a.downloads);
+        else if (state.sortBy === "recent") list = [...list].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+        else if (state.sortBy === "name") list = [...list].sort((a, b) => a.name.localeCompare(b.name, "zh-CN"));
+        return list;
+      }
+
+      /* ==========================================================================
+         主视图渲染（根据方案 A / B / C 切换不同布局与交互哲学）
+         ========================================================================== */
+      function renderCallout() {
+        const meta = SCHEME_META[state.scheme];
+        document.getElementById("scheme-callout").innerHTML = `
+          <div>
+            <strong>${meta.title}</strong>
+            <div style="margin-top:2px">${meta.desc}</div>
+          </div>
+          <div class="scheme-pills">
+            ${meta.tags.map((t) => `<span class="pill pill-accent">${t}</span>`).join("")}
+          </div>`;
+      }
+
+      function renderCategoryChips() {
+        return Object.entries(CATEGORY_LABELS)
+          .map(
+            ([k, label]) =>
+              `<button class="chip-btn ${state.category === k ? "active" : ""}" data-cat="${k}" type="button">${label}</button>`
+          )
+          .join("");
+      }
+
+      function renderDiscoverView() {
+        const q = state.discoverQuery.trim().toLowerCase();
+        const items = DISCOVER_REPOS.filter((r) =>
+          !q ? true : [r.name, r.fullName, r.description].join(" ").toLowerCase().includes(q)
+        );
+        return `
+          <div class="discover-banner">
+            <div>
+              <strong>社区发现（GitHub Topic #aidle-widget）</strong>
+              <p>以下仓库由开发者添加 aidle-widget 标签后自动收录展示，尚未经过人工源码审核与平台签名，客户端无法直接安装。</p>
+            </div>
+            <button class="btn btn-primary btn-sm" id="btn-submit-pr" type="button">提交审核上架</button>
+          </div>
+          <div class="filter-bar-b">
+            <div class="search-wrap">
+              <span class="search-icon">⌕</span>
+              <input id="discover-search" class="search-input" type="search" value="${state.discoverQuery}" placeholder="搜索社区发现仓库名称、作者或简介" />
+            </div>
+          </div>
+          <div class="grid-discover">
+            ${items
+              .map(
+                (r) => `
+              <article class="glass-card" style="padding:16px;display:flex;flex-direction:column;gap:10px">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+                  <div>
+                    <div style="font-weight:700;font-size:14.5px">${r.name}</div>
+                    <div class="font-mono-num" style="font-size:11px;color:var(--aidle-text-muted)">${r.fullName}</div>
+                  </div>
+                  ${
+                    r.registeredId
+                      ? `<span class="pill pill-ok">已上架市场</span>`
+                      : `<span class="pill">未审核仅展示</span>`
+                  }
+                </div>
+                <p class="card-a-desc">${r.description}</p>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <span class="pill font-mono-num">★ ${r.stars}</span>
+                  <span class="pill">${r.license}</span>
+                  <span class="pill font-mono-num">${r.updatedAt}</span>
+                </div>
+                <div class="card-a-foot">
+                  <span class="author-mini">@${r.owner}</span>
+                  ${
+                    r.registeredId
+                      ? `<button class="btn btn-primary btn-sm" data-open-plugin="${r.registeredId}" type="button">查看已上架详情</button>`
+                      : `<button class="btn btn-sm" data-toast="将在新标签打开 GitHub 仓库 ${r.fullName}" type="button">前往 GitHub</button>`
+                  }
+                </div>
+              </article>`
+              )
+              .join("")}
+          </div>`;
+      }
+
+      function renderVisualCard(p) {
+        const zeroNet = isZeroNetwork(p);
+        return `
+          <article class="glass-card card-a" data-open-plugin="${p.id}">
+            <div class="widget-stage ${p.wallpaper}">
+              <span class="stage-badge">${p.formFactor}</span>
+              <span class="stage-size font-mono-num">${p.sizeLabel}</span>
+              ${renderMiniWidget(p.previewType)}
+            </div>
+            <div class="card-a-body">
+              <div class="card-a-head">
+                <h3 class="card-a-title">${p.name}</h3>
+                ${trustBadgeHtml(p)}
+              </div>
+              <p class="card-a-desc">${p.description}</p>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:auto">
+                ${p.category.map((c) => `<span class="pill">${CATEGORY_LABELS[c] || c}</span>`).join("")}
+                ${
+                  zeroNet
+                    ? `<span class="pill pill-ok">零联网纯本地</span>`
+                    : `<span class="pill pill-warn">含网络白名单</span>`
+                }
+              </div>
+            </div>
+            <div class="card-a-foot">
+              <span class="author-mini">
+                <span class="avatar">${p.author.initials}</span>
+                <span>${p.author.name}</span>
+              </span>
+              <div style="display:flex;align-items:center;gap:8px">
+                <span class="font-mono-num" style="font-size:11px;color:var(--aidle-text-muted)">v${p.latest}</span>
+                <button class="btn btn-primary btn-sm" data-install-direct="${p.id}" type="button">安装</button>
+              </div>
+            </div>
+          </article>`;
+      }
+
+      function renderCompactRow(p) {
+        const perms = summarizePerms(p.permissions);
+        const zeroNet = isZeroNetwork(p);
+        return `
+          <article class="glass-card row-b" data-open-plugin="${p.id}">
+            <div class="icon-tile">${iconSvg(p.previewType)}</div>
+            <div style="min-width:0">
+              <div class="row-b-title">
+                <span>${p.name}</span>
+                ${trustBadgeHtml(p)}
+                <span class="pill font-mono-num">${p.id}</span>
+                <span class="pill font-mono-num">v${p.latest}</span>
+              </div>
+              <p class="row-b-desc">${p.description}</p>
+            </div>
+            <div class="row-b-meta">
+              <span class="pill">${p.formFactor}</span>
+              ${
+                zeroNet
+                  ? `<span class="pill pill-ok">零联网</span>`
+                  : perms
+                      .filter((x) => x.sensitive)
+                      .slice(0, 2)
+                      .map((x) => `<span class="pill pill-warn">${x.label}</span>`)
+                      .join("")
+              }
+              <span class="pill font-mono-num">${p.downloads.toLocaleString()} 安装</span>
+            </div>
+            <div style="display:flex;gap:8px;justify-content:flex-end">
+              <button class="btn btn-sm" data-share-plugin="${p.id}" type="button">分享</button>
+              <button class="btn btn-primary btn-sm" data-open-plugin="${p.id}" type="button">预览安装</button>
+            </div>
+          </article>`;
+      }
+
+      function renderSchemeA(plugins) {
+        return `
+          <section class="hero-a glass-panel">
+            <div>
+              <span class="pill pill-accent">桌面液态玻璃生态</span>
+              <h1>所见即所得的桌面小组件市场</h1>
+              <p>每个上架组件均经人工阅读源码并锁定 Git Commit 确定性打包。点击任意卡片可实时切换壁纸背景，预览它悬浮在你桌面上的真实质感。</p>
+              <div style="display:flex;gap:10px;flex-wrap:wrap">
+                <button class="btn btn-primary" data-open-plugin="com.aidle.ashare" type="button">预览精选组件</button>
+                <button class="btn" id="btn-switch-discover" type="button">探索 #aidle-widget 社区发现</button>
+              </div>
+            </div>
+            <div class="hero-showcase wallpaper-aurora">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span class="stage-badge" style="position:static">精选桌面组合预览</span>
+                <span class="stage-size font-mono-num" style="position:static">Liquid Glass 实时适配</span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px;align-items:center">
+                ${renderMiniWidget("countdown")}
+                ${renderMiniWidget("ashare")}
+              </div>
+            </div>
+          </section>
+
+          <div class="toolbar-c">
+            <div class="toolbar-c-top">
+              <div class="search-wrap">
+                <span class="search-icon">⌕</span>
+                <input id="search-input" class="search-input" type="search" value="${state.query}" placeholder="搜索组件名称、功能场景或作者" />
+              </div>
+              <select id="sort-select" class="select-pill" aria-label="排序方式">
+                <option value="popular" ${state.sortBy === "popular" ? "selected" : ""}>按安装热度</option>
+                <option value="recent" ${state.sortBy === "recent" ? "selected" : ""}>按最近更新</option>
+                <option value="name" ${state.sortBy === "name" ? "selected" : ""}>按名称排序</option>
+              </select>
+            </div>
+            <div class="chips-row">${renderCategoryChips()}</div>
+          </div>
+
+          <section style="margin-top:16px">
+            <div class="grid-a">
+              ${plugins.length ? plugins.map(renderVisualCard).join("") : `<div class="glass-panel" style="grid-column:1/-1;padding:40px;text-align:center;border-radius:20px;color:var(--aidle-text-muted)">没有匹配当前筛选条件的组件</div>`}
+            </div>
+          </section>`;
+      }
+
+      function renderSchemeB(plugins) {
+        return `
+          <section class="trust-strip glass-panel">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <span class="pill pill-ok">全量人工代码审计</span>
+              <span class="pill font-mono-num">40 位 Commit 锁定</span>
+              <span class="pill">深链仅打开预览，绝不静默安装</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="font-mono-num" style="color:var(--aidle-text-muted)">已收录 ${PLUGINS.length} 个签名包</span>
+              <button class="btn btn-sm" data-toast="已复制 CLI 检查命令：aidle lint ." type="button">复制 CLI 校验命令</button>
+            </div>
+          </section>
+
+          <div class="filter-bar-b">
+            <div class="search-wrap">
+              <span class="search-icon">⌕</span>
+              <input id="search-input" class="search-input" type="search" value="${state.query}" placeholder="按组件 ID、权限域名、作者或关键词即时过滤" />
+            </div>
+            <div class="seg-group" role="group" aria-label="权限安全筛选">
+              <button class="seg-btn ${state.permFilter === "all" ? "active" : ""}" data-perm="all" type="button">全部权限</button>
+              <button class="seg-btn ${state.permFilter === "offline" ? "active" : ""}" data-perm="offline" type="button">仅零联网纯本地</button>
+            </div>
+            <div class="seg-group" role="group" aria-label="信任等级筛选">
+              <button class="seg-btn ${state.trustFilter === "all" ? "active" : ""}" data-trust="all" type="button">全部来源</button>
+              <button class="seg-btn ${state.trustFilter === "official" ? "active" : ""}" data-trust="official" type="button">仅官方</button>
+              <button class="seg-btn ${state.trustFilter === "verified" ? "active" : ""}" data-trust="verified" type="button">认证作者</button>
+            </div>
+            <select id="sort-select" class="select-pill">
+              <option value="popular" ${state.sortBy === "popular" ? "selected" : ""}>按安装量</option>
+              <option value="recent" ${state.sortBy === "recent" ? "selected" : ""}>按更新日期</option>
+              <option value="name" ${state.sortBy === "name" ? "selected" : ""}>按名称</option>
+            </select>
+          </div>
+
+          <div class="chips-row" style="margin-top:10px">${renderCategoryChips()}</div>
+
+          <section class="list-b">
+            ${plugins.length ? plugins.map(renderCompactRow).join("") : `<div class="glass-panel" style="padding:40px;text-align:center;border-radius:20px;color:var(--aidle-text-muted)">当前安全筛选条件下无匹配组件</div>`}
+          </section>`;
+      }
+
+      function renderSchemeC(plugins) {
+        const offlineCount = PLUGINS.filter(isZeroNetwork).length;
+        return `
+          <section class="hero-c glass-panel">
+            <div>
+              <h1>轻量、透明、可审计的 Aidle 桌面组件市场</h1>
+              <p>既能直观预览液态玻璃桌面效果，又能一键筛出零联网纯本地组件，并通过独立分享链接安全唤起客户端验签安装。</p>
+            </div>
+            <div class="quick-stats">
+              <div class="stat-chip">
+                <span class="stat-num font-mono-num">${PLUGINS.length}</span>
+                <span class="stat-label">已签名上架</span>
+              </div>
+              <div class="stat-chip">
+                <span class="stat-num font-mono-num" style="color:var(--aidle-ok)">${offlineCount}</span>
+                <span class="stat-label">零联网纯本地</span>
+              </div>
+              <div class="stat-chip">
+                <span class="stat-num font-mono-num">${DISCOVER_REPOS.length}</span>
+                <span class="stat-label">社区发现仓库</span>
+              </div>
+            </div>
+          </section>
+
+          <div class="toolbar-c">
+            <div class="toolbar-c-top">
+              <div class="search-wrap">
+                <span class="search-icon">⌕</span>
+                <input id="search-input" class="search-input" type="search" value="${state.query}" placeholder="搜索组件名称、ID、关键词或作者" />
+              </div>
+              <div class="seg-group" role="group" aria-label="权限快速过滤">
+                <button class="seg-btn ${state.permFilter === "all" ? "active" : ""}" data-perm="all" type="button">全部权限</button>
+                <button class="seg-btn ${state.permFilter === "offline" ? "active" : ""}" data-perm="offline" type="button">零联网纯本地</button>
+              </div>
+              <select id="sort-select" class="select-pill">
+                <option value="popular" ${state.sortBy === "popular" ? "selected" : ""}>按热度</option>
+                <option value="recent" ${state.sortBy === "recent" ? "selected" : ""}>按最新更新</option>
+                <option value="name" ${state.sortBy === "name" ? "selected" : ""}>按名称</option>
+              </select>
+              <div class="seg-group" role="group" aria-label="列表展示形态">
+                <button class="seg-btn ${state.viewModeC === "cards" ? "active" : ""}" data-viewc="cards" type="button">视觉卡片</button>
+                <button class="seg-btn ${state.viewModeC === "list" ? "active" : ""}" data-viewc="list" type="button">紧凑目录</button>
+              </div>
+            </div>
+
+            <div class="toolbar-c-bottom">
+              <div class="chips-row">${renderCategoryChips()}</div>
+              <span class="font-mono-num" style="font-size:11.5px;color:var(--aidle-text-muted)">显示 ${plugins.length} / ${PLUGINS.length} 个已审核组件</span>
+            </div>
+          </div>
+
+          <section style="margin-top:16px">
+            ${
+              plugins.length === 0
+                ? `<div class="glass-panel" style="padding:40px;text-align:center;border-radius:20px;color:var(--aidle-text-muted)">没有符合当前筛选条件的组件</div>`
+                : state.viewModeC === "cards"
+                ? `<div class="grid-a">${plugins.map(renderVisualCard).join("")}</div>`
+                : `<div class="list-b">${plugins.map(renderCompactRow).join("")}</div>`
+            }
+          </section>`;
+      }
+
+      /* ==========================================================================
+         详情弹窗（方案 A / C 双栏）与右侧安全抽屉（方案 B Magpie 风格）
+         ========================================================================== */
+      function renderDetail() {
+        const overlay = document.getElementById("detail-overlay");
+        if (!state.selectedId) {
+          overlay.classList.add("hidden");
+          overlay.innerHTML = "";
+          return;
+        }
+        const p = PLUGINS.find((x) => x.id === state.selectedId);
+        if (!p) return;
+
+        const perms = summarizePerms(p.permissions);
+        const latestVer = p.versions[0];
+        const shareUrl = `https://aidle-hub.github.io/registry/#/plugin/${p.id}`;
+        const isDrawer = state.scheme === "B";
+
+        overlay.classList.remove("hidden");
+        overlay.classList.toggle("drawer-mode", isDrawer);
+
+        const wallpaperSwitcher = `
+          <div style="display:flex;gap:6px;align-items:center">
+            <button class="chip-btn ${state.detailWallpaper === "wallpaper-aurora" ? "active" : ""}" data-wp="wallpaper-aurora" type="button" style="height:24px;font-size:11px;padding:0 9px">极光暗夜</button>
+            <button class="chip-btn ${state.detailWallpaper === "wallpaper-office" ? "active" : ""}" data-wp="wallpaper-office" type="button" style="height:24px;font-size:11px;padding:0 9px">浅色办公</button>
+            <button class="chip-btn ${state.detailWallpaper === "wallpaper-prism" ? "active" : ""}" data-wp="wallpaper-prism" type="button" style="height:24px;font-size:11px;padding:0 9px">棱镜霓虹</button>
+          </div>`;
+
+        const permSection = `
+          <div class="detail-box">
+            <div class="detail-box-title">
+              <span>权限审计清单（客户端安装时仍需显式确认）</span>
+              ${isZeroNetwork(p) ? `<span class="pill pill-ok">零联网</span>` : `<span class="pill pill-warn">含敏感权限</span>`}
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px">
+              ${
+                perms.length
+                  ? perms
+                      .map((x) => `<span class="pill ${x.sensitive ? "pill-warn" : ""}">${x.label}</span>`)
+                      .join("")
+                  : `<span class="pill pill-ok">纯本地静态展示，无额外权限</span>`
+              }
+            </div>
+            <p style="margin:10px 0 0;font-size:12px;color:var(--aidle-text-secondary)">作者说明：${p.permissionNotes}</p>
+          </div>`;
+
+        const auditSection = `
+          <div class="detail-box">
+            <div class="detail-box-title">
+              <span>可验证构建与签名</span>
+              <span class="pill pill-ok font-mono-num">Ed25519</span>
+            </div>
+            <div class="code-kv font-mono-num">
+              <div>Commit  ${latestVer.commit}</div>
+              <div>SHA-256 ${latestVer.sha256.slice(0, 32)}...</div>
+              <div>体积 ${latestVer.sizeKb} KiB   协议 ${p.license}   更新 ${latestVer.date}</div>
+            </div>
+          </div>`;
+
+        const versionSection = `
+          <div class="detail-box">
+            <div class="detail-box-title"><span>发布版本历史</span></div>
+            <div style="display:flex;flex-direction:column;gap:6px">
+              ${p.versions
+                .map(
+                  (v, idx) => `
+                <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px">
+                  <span class="font-mono-num"><strong>v${v.version}</strong> ${idx === 0 ? `<span class="pill pill-accent" style="margin-left:4px">最新</span>` : ""}</span>
+                  <span class="font-mono-num" style="color:var(--aidle-text-muted)">${v.date}  ${v.sizeKb} KiB</span>
+                </div>`
+                )
+                .join("")}
+            </div>
+          </div>`;
+
+        const installAction = `
+          <div class="slide-confirm" id="slide-install-btn" role="button" tabindex="0">
+            <span class="slide-knob">→</span>
+            <span id="slide-install-text">点击模拟唤起 aidle://install 验签安装 v${p.latest}</span>
+          </div>`;
+
+        if (isDrawer) {
+          overlay.innerHTML = `
+            <div class="drawer-sheet glass-panel">
+              <div class="modal-head">
+                <div>
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                    <h2 style="margin:0;font-size:17px">${p.name}</h2>
+                    ${trustBadgeHtml(p)}
+                  </div>
+                  <div class="font-mono-num" style="font-size:11.5px;color:var(--aidle-text-muted);margin-top:3px">${p.id}   v${p.latest}</div>
+                </div>
+                <button class="btn btn-sm" id="close-detail" type="button">关闭</button>
+              </div>
+              <div class="drawer-body">
+                <div class="url-bar font-mono-num">
+                  <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${shareUrl}</span>
+                  <button class="btn btn-sm" data-toast="已复制组件直达链接 ${shareUrl}" type="button" style="height:24px;padding:0 9px">复制链接</button>
+                </div>
+                <div class="widget-stage ${state.detailWallpaper}" style="height:140px">
+                  ${renderMiniWidget(p.previewType)}
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+                  <span style="font-size:11.5px;color:var(--aidle-text-muted)">切换模拟桌面壁纸</span>
+                  ${wallpaperSwitcher}
+                </div>
+                ${permSection}
+                <div class="detail-box">
+                  <div class="detail-box-title"><span>组件说明（README 摘要）</span></div>
+                  ${p.readme.map((line) => `<p style="margin:0 0 8px;font-size:12.5px;color:var(--aidle-text-secondary)">${line}</p>`).join("")}
+                </div>
+                ${auditSection}
+                ${versionSection}
+                ${installAction}
+              </div>
+            </div>`;
+        } else {
+          overlay.innerHTML = `
+            <div class="modal-dual glass-panel">
+              <div class="modal-head">
+                <div style="display:flex;align-items:center;gap:12px">
+                  <div class="icon-tile">${iconSvg(p.previewType)}</div>
+                  <div>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                      <h2 style="margin:0;font-size:18px">${p.name}</h2>
+                      ${trustBadgeHtml(p)}
+                      <span class="pill font-mono-num">v${p.latest}</span>
+                    </div>
+                    <div class="font-mono-num" style="font-size:11.5px;color:var(--aidle-text-muted);margin-top:2px">${p.id}   作者 ${p.author.name}</div>
+                  </div>
+                </div>
+                <div style="display:flex;gap:8px">
+                  <button class="btn btn-sm" data-toast="已复制可分享直达链接 ${shareUrl}" type="button">复制分享链接</button>
+                  <button class="btn btn-sm" id="close-detail" type="button">关闭</button>
+                </div>
+              </div>
+              <div class="modal-body-dual">
+                <div style="display:flex;flex-direction:column;gap:14px">
+                  <div class="widget-stage ${state.detailWallpaper}" style="height:210px">
+                    <span class="stage-badge">${p.formFactor}</span>
+                    <span class="stage-size font-mono-num">${p.sizeLabel}</span>
+                    ${renderMiniWidget(p.previewType)}
+                  </div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+                    <span style="font-size:12px;color:var(--aidle-text-muted)">实时切换模拟壁纸，检验液态玻璃可读性</span>
+                    ${wallpaperSwitcher}
+                  </div>
+                  <div class="detail-box">
+                    <div class="detail-box-title"><span>功能介绍与使用说明</span></div>
+                    ${p.readme.map((line) => `<p style="margin:0 0 8px;font-size:13px;color:var(--aidle-text-secondary)">${line}</p>`).join("")}
+                  </div>
+                </div>
+
+                <div style="display:flex;flex-direction:column;gap:12px">
+                  ${installAction}
+                  <div style="display:flex;gap:8px">
+                    <button class="btn btn-sm" style="flex:1" data-toast="将在新标签打开 GitHub 源码仓库" type="button">查看锁定源码</button>
+                    <button class="btn btn-sm" style="flex:1" data-toast="开始下载 ${p.id}-${p.latest}.aidlepkg" type="button">下载 .aidlepkg</button>
+                  </div>
+                  ${permSection}
+                  ${auditSection}
+                  ${versionSection}
+                </div>
+              </div>
+            </div>`;
+        }
+
+        // 绑定详情弹窗内部事件
+        overlay.querySelector("#close-detail")?.addEventListener("click", () => {
+          state.selectedId = null;
+          renderDetail();
+        });
+        overlay.querySelectorAll("[data-wp]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.detailWallpaper = btn.dataset.wp;
+            renderDetail();
+          });
+        });
+        overlay.querySelector("#slide-install-btn")?.addEventListener("click", (e) => {
+          const el = e.currentTarget;
+          el.classList.add("confirmed");
+          el.querySelector("#slide-install-text").textContent = `已发送 aidle://install?id=${p.id}&version=${p.latest}`;
+          showToast(`已模拟唤起 Aidle 客户端安全安装预览（${p.name}）`);
+        });
+        bindToastButtons(overlay);
+      }
+
+      /* ==========================================================================
+         总渲染与事件绑定
+         ========================================================================== */
+      let toastTimer = null;
+      function showToast(msg) {
+        const node = document.getElementById("toast");
+        node.textContent = msg;
+        node.classList.remove("hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => node.classList.add("hidden"), 2600);
+      }
+
+      function bindToastButtons(root) {
+        root.querySelectorAll("[data-toast]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            showToast(btn.dataset.toast);
+          });
+        });
+      }
+
+      function applyTheme() {
+        const root = document.documentElement;
+        root.classList.toggle("dark", state.theme === "dark" || state.theme === "stealth");
+        root.classList.toggle("stealth", state.theme === "stealth");
+        document.querySelectorAll("[data-theme]").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.theme === state.theme);
+        });
+      }
+
+      function render() {
+        applyTheme();
+        renderCallout();
+
+        document.querySelectorAll("[data-scheme]").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.scheme === state.scheme);
+        });
+        document.getElementById("tab-registry").classList.toggle("active", state.tab === "registry");
+        document.getElementById("tab-discover").classList.toggle("active", state.tab === "discover");
+
+        const main = document.getElementById("app-main");
+        if (state.tab === "discover") {
+          main.innerHTML = renderDiscoverView();
+          main.querySelector("#discover-search")?.addEventListener("input", (e) => {
+            state.discoverQuery = e.target.value;
+            render();
+            const inp = document.getElementById("discover-search");
+            inp?.focus();
+            inp?.setSelectionRange(inp.value.length, inp.value.length);
+          });
+          main.querySelector("#btn-submit-pr")?.addEventListener("click", () => {
+            showToast("将打开 aidle-hub/registry CONTRIBUTING.md 投稿指引");
+          });
+        } else {
+          const plugins = getFilteredPlugins();
+          if (state.scheme === "A") main.innerHTML = renderSchemeA(plugins);
+          else if (state.scheme === "B") main.innerHTML = renderSchemeB(plugins);
+          else main.innerHTML = renderSchemeC(plugins);
+
+          const searchInp = main.querySelector("#search-input");
+          searchInp?.addEventListener("input", (e) => {
+            state.query = e.target.value;
+            render();
+            const nextInp = document.getElementById("search-input");
+            nextInp?.focus();
+            nextInp?.setSelectionRange(nextInp.value.length, nextInp.value.length);
+          });
+
+          main.querySelector("#sort-select")?.addEventListener("change", (e) => {
+            state.sortBy = e.target.value;
+            render();
+          });
+
+          main.querySelectorAll("[data-cat]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              state.category = btn.dataset.cat;
+              render();
+            });
+          });
+
+          main.querySelectorAll("[data-perm]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              state.permFilter = btn.dataset.perm;
+              render();
+            });
+          });
+
+          main.querySelectorAll("[data-trust]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              state.trustFilter = btn.dataset.trust;
+              render();
+            });
+          });
+
+          main.querySelectorAll("[data-viewc]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              state.viewModeC = btn.dataset.viewc;
+              render();
+            });
+          });
+
+          main.querySelector("#btn-switch-discover")?.addEventListener("click", () => {
+            state.tab = "discover";
+            render();
+          });
+        }
+
+        // 绑定卡片点击与直达按钮
+        main.querySelectorAll("[data-open-plugin]").forEach((el) => {
+          el.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const id = el.dataset.openPlugin;
+            const found = PLUGINS.find((p) => p.id === id);
+            state.selectedId = id;
+            state.detailWallpaper = found?.wallpaper || "wallpaper-aurora";
+            renderDetail();
+          });
+        });
+
+        main.querySelectorAll("[data-install-direct]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const id = btn.dataset.installDirect;
+            const found = PLUGINS.find((p) => p.id === id);
+            state.selectedId = id;
+            state.detailWallpaper = found?.wallpaper || "wallpaper-aurora";
+            renderDetail();
+            showToast("遵循安全规范：点击安装先展示权限与构建签名预览");
+          });
+        });
+
+        main.querySelectorAll("[data-share-plugin]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            showToast(`已复制直达链接 https://aidle-hub.github.io/registry/#/plugin/${btn.dataset.sharePlugin}`);
+          });
+        });
+
+        bindToastButtons(main);
+      }
+
+      // 绑定顶部固定事件
+      document.querySelectorAll("[data-scheme]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.scheme = btn.dataset.scheme;
+          render();
+          if (state.selectedId) renderDetail();
+        });
+      });
+
+      document.querySelectorAll("[data-theme]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.theme = btn.dataset.theme;
+          applyTheme();
+        });
+      });
+
+      document.getElementById("tab-registry").addEventListener("click", () => {
+        state.tab = "registry";
+        render();
+      });
+
+      document.getElementById("tab-discover").addEventListener("click", () => {
+        state.tab = "discover";
+        render();
+      });
+
+      document.getElementById("detail-overlay").addEventListener("click", (e) => {
+        if (e.target === e.currentTarget) {
+          state.selectedId = null;
+          renderDetail();
+        }
+      });
+
+      document.getElementById("btn-copy-topic").addEventListener("click", () => {
+        showToast("提示：给 GitHub 仓库添加 aidle-widget topic 即可进入社区发现页");
+      });
+
+      document.getElementById("btn-download-client").addEventListener("click", () => {
+        showToast("将前往 Aidle GitHub Releases 下载桌面端");
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && state.selectedId) {
+          state.selectedId = null;
+          renderDetail();
+        }
+      });
+
+      render();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,327 @@
+.stage {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  border-radius: 20px;
+  border: 1px solid var(--glass-inner-rim);
+  transition: background 240ms ease;
+}
+
+.stageCard {
+  height: 196px;
+}
+
+.stageToday {
+  height: 280px;
+  border-radius: 0;
+  border: 0;
+}
+
+.stageDetail {
+  min-height: 310px;
+  padding: 36px 24px;
+  border-radius: 22px;
+}
+
+.stage[data-scene="aurora"] {
+  background:
+    radial-gradient(64% 58% at 20% 22%, rgba(56, 189, 248, 0.42), transparent 64%),
+    radial-gradient(56% 52% at 84% 26%, rgba(139, 92, 246, 0.4), transparent 64%),
+    radial-gradient(54% 50% at 54% 92%, rgba(20, 184, 166, 0.28), transparent 62%),
+    linear-gradient(145deg, #070b14 0%, #0f172a 55%, #091322 100%);
+}
+
+.stage[data-scene="dawn"] {
+  background:
+    radial-gradient(60% 56% at 18% 20%, rgba(251, 191, 140, 0.62), transparent 62%),
+    radial-gradient(58% 58% at 82% 78%, rgba(125, 195, 255, 0.68), transparent 64%),
+    radial-gradient(48% 44% at 62% 18%, rgba(244, 172, 214, 0.45), transparent 60%),
+    linear-gradient(145deg, #e7effa 0%, #f7efe8 50%, #dbe8f8 100%);
+}
+
+.stage[data-scene="ide"] {
+  background:
+    radial-gradient(52% 48% at 84% 16%, rgba(99, 102, 241, 0.2), transparent 62%),
+    #131722;
+}
+
+.stage[data-scene="sheet"] {
+  background: #edf1f7;
+}
+
+.stage[data-stealth="true"][data-scene="aurora"],
+.stage[data-stealth="true"][data-scene="ide"] {
+  background: linear-gradient(145deg, #0e1118 0%, #161b26 100%);
+}
+
+.stage[data-stealth="true"][data-scene="dawn"],
+.stage[data-stealth="true"][data-scene="sheet"] {
+  background: linear-gradient(145deg, #e4e8f0 0%, #eef1f6 100%);
+}
+
+.miniCodeBg {
+  position: absolute;
+  inset: 16px;
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-size: 11px;
+  line-height: 2.1;
+  color: rgba(148, 163, 184, 0.28);
+  pointer-events: none;
+  user-select: none;
+}
+
+.miniSheetBg {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  pointer-events: none;
+}
+
+.miniSheetCell {
+  border-right: 1px solid rgba(15, 23, 42, 0.055);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.055);
+}
+
+.stageTopBar {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.stageTagDark,
+.stageTagLight {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3px 10px;
+  border-radius: 999px;
+  backdrop-filter: blur(12px);
+}
+
+.stageTagDark {
+  background: rgba(10, 14, 24, 0.52);
+  color: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.stageTagLight {
+  background: rgba(255, 255, 255, 0.72);
+  color: rgba(15, 23, 42, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+}
+
+.widgetStack {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.miniWidget {
+  width: 100%;
+  max-width: 278px;
+  border-radius: 18px;
+  padding: 13px 15px;
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.widgetDark {
+  background: linear-gradient(145deg, rgba(24, 33, 52, 0.68), rgba(12, 17, 29, 0.74));
+  color: #f4f7fc;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 18px 36px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.widgetLight {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.8), rgba(245, 249, 255, 0.72));
+  color: #0f172a;
+  border: 1px solid rgba(255, 255, 255, 0.94);
+  box-shadow:
+    0 14px 32px rgba(15, 23, 42, 0.13),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+.widgetCapsule {
+  border-radius: 999px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 256px;
+  padding: 10px 18px;
+}
+
+.sparkHeader {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.miniSpark {
+  width: 100%;
+  height: 24px;
+}
+
+.sparkFill {
+  fill: rgba(251, 113, 133, 0.24);
+}
+
+.sparkLine {
+  stroke: #fb7185;
+}
+
+.widgetLight .sparkFill {
+  fill: rgba(225, 29, 72, 0.16);
+}
+
+.widgetLight .sparkLine {
+  stroke: #e11d48;
+}
+
+.widgetStealth .sparkFill {
+  fill: color-mix(in oklab, currentColor 14%, transparent);
+}
+
+.widgetStealth .sparkLine {
+  stroke: currentColor;
+  opacity: 0.6;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.rowTitle {
+  font-weight: 500;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.subLabel {
+  font-size: 11.5px;
+  opacity: 0.72;
+}
+
+.code,
+.monoMetric {
+  font-family: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.code {
+  font-size: 10.5px;
+  opacity: 0.62;
+}
+
+.monoMetric {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.accentMetric {
+  color: #38bdf8;
+}
+
+.widgetLight .accentMetric {
+  color: #007aff;
+}
+
+.delta {
+  font-family: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 7px;
+  border-radius: 7px;
+}
+
+.deltaUp {
+  color: #fb7185;
+  background: rgba(244, 63, 94, 0.18);
+}
+
+.deltaDown {
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.18);
+}
+
+.widgetLight .deltaUp {
+  color: #e11d48;
+  background: rgba(225, 29, 72, 0.12);
+}
+
+.widgetLight .deltaDown {
+  color: #059669;
+  background: rgba(5, 150, 105, 0.12);
+}
+
+.widgetStealth .deltaUp,
+.widgetStealth .deltaDown,
+.widgetStealth .accentMetric {
+  color: inherit;
+  background: color-mix(in oklab, currentColor 12%, transparent);
+  opacity: 0.85;
+}
+
+.promptBox {
+  font-size: 12px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: color-mix(in oklab, currentColor 9%, transparent);
+}
+
+.rowMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  opacity: 0.72;
+}
+
+.meterTrack {
+  height: 5px;
+  border-radius: 999px;
+  background: color-mix(in oklab, currentColor 15%, transparent);
+  overflow: hidden;
+}
+
+.meterFill {
+  height: 100%;
+  border-radius: 999px;
+  background: #38bdf8;
+}
+
+.meterFillAlt {
+  height: 100%;
+  border-radius: 999px;
+  background: #34d399;
+}
+
+.widgetStealth .meterFill,
+.widgetStealth .meterFillAlt {
+  background: currentColor;
+  opacity: 0.55;
+}

@@ -1,0 +1,656 @@
+.frame {
+  width: 100%;
+  padding: 10px;
+  border-radius: 34px;
+  background: var(--glass-card-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow-hero);
+  backdrop-filter: blur(28px) saturate(180%);
+}
+
+.viewport {
+  position: relative;
+  width: 100%;
+  min-height: 500px;
+  border-radius: 24px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 1px solid var(--glass-inner-rim);
+  transition: background 280ms ease;
+}
+
+/* 4 种真实桌面环境（与 Aidle 主控台与组件原型完全同源） */
+.viewport[data-scene="aurora"] {
+  background:
+    radial-gradient(62% 58% at 18% 20%, rgba(56, 189, 248, 0.42), transparent 62%),
+    radial-gradient(54% 52% at 84% 26%, rgba(139, 92, 246, 0.42), transparent 62%),
+    radial-gradient(56% 52% at 52% 92%, rgba(20, 184, 166, 0.3), transparent 60%),
+    linear-gradient(145deg, #070b14 0%, #0f172a 52%, #08111e 100%);
+}
+
+.viewport[data-scene="dawn"] {
+  background:
+    radial-gradient(60% 56% at 16% 20%, rgba(251, 191, 140, 0.62), transparent 62%),
+    radial-gradient(58% 58% at 84% 76%, rgba(125, 195, 255, 0.68), transparent 64%),
+    radial-gradient(48% 44% at 64% 18%, rgba(244, 172, 214, 0.48), transparent 60%),
+    linear-gradient(145deg, #e7effa 0%, #f7efe8 50%, #dbe8f8 100%);
+}
+
+.viewport[data-scene="ide"] {
+  background: #11141d;
+}
+
+.viewport[data-scene="sheet"] {
+  background: #edf1f7;
+}
+
+/* 模拟 macOS Tahoe 透明顶栏 */
+.menuBar {
+  position: relative;
+  z-index: 3;
+  height: 36px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.88);
+  background: linear-gradient(to bottom, rgba(8, 12, 22, 0.34), transparent);
+}
+
+.menuBarLight {
+  color: rgba(15, 23, 42, 0.82);
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.45), transparent);
+}
+
+.menuLeft,
+.menuRight {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.menuDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #38bdf8;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.7);
+}
+
+.menuMuted {
+  opacity: 0.65;
+}
+
+.menuPill {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(12px);
+}
+
+.menuBarLight .menuPill {
+  background: rgba(15, 23, 42, 0.08);
+}
+
+/* 工位真实窗口模拟层 */
+.officeLayer {
+  position: absolute;
+  inset: 42px 24px 82px;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.ideWindow {
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+  background: #161a24;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  overflow: hidden;
+  opacity: 0.82;
+}
+
+.ideSidebar {
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 14px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-size: 11.5px;
+  color: rgba(203, 213, 225, 0.55);
+}
+
+.ideFileActive {
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(50, 145, 255, 0.16);
+  color: #93c5fd;
+}
+
+.ideFile {
+  padding: 4px 8px;
+}
+
+.ideCode {
+  padding: 18px 20px;
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.9;
+  color: rgba(226, 232, 240, 0.62);
+}
+
+.cKw {
+  color: rgba(192, 132, 252, 0.8);
+}
+
+.cComment {
+  color: rgba(148, 163, 184, 0.45);
+}
+
+.sheetWindow {
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.sheetHeader {
+  padding: 10px 16px;
+  font-size: 12px;
+  color: #64748b;
+  border-bottom: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+.sheetGrid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.sheetCell {
+  padding: 10px 14px;
+  font-size: 11.5px;
+  font-family: "Cascadia Mono", Consolas, monospace;
+  color: rgba(71, 85, 105, 0.65);
+  border-right: 1px solid #eef2f7;
+  border-bottom: 1px solid #eef2f7;
+}
+
+/* ================= 悬浮液态玻璃小组件画布 ================= */
+.widgetsCanvas {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  padding: 26px 36px 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+  gap: 24px;
+  align-items: center;
+}
+
+.glassWidget {
+  border: 0;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  border-radius: 22px;
+  padding: 18px 20px;
+  backdrop-filter: blur(26px) saturate(185%);
+  -webkit-backdrop-filter: blur(26px) saturate(185%);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease, box-shadow 220ms ease;
+}
+
+.glassWidget:hover {
+  transform: translateY(-3px) scale(1.01);
+}
+
+.glassOnDark {
+  background: linear-gradient(
+    145deg,
+    rgba(25, 34, 54, 0.66) 0%,
+    rgba(13, 18, 30, 0.72) 100%
+  );
+  color: #f4f7fc;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 20px 44px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+}
+
+.glassOnLight {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.76) 0%,
+    rgba(244, 248, 255, 0.68) 100%
+  );
+  color: #0f172a;
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 18px 40px rgba(15, 23, 42, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    inset 0 0 0 0.5px rgba(15, 23, 42, 0.06);
+}
+
+.glassDimmed {
+  opacity: 0.32;
+}
+
+.glassDimmed:hover {
+  opacity: 0.96;
+}
+
+/* 1. A 股自选旗舰小组件 */
+.widgetAshare {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.wHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.wTitleWrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.liveDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #34d399;
+  box-shadow: 0 0 10px rgba(52, 211, 153, 0.8);
+}
+
+.glassStealth .liveDot {
+  background: currentColor;
+  opacity: 0.45;
+  box-shadow: none;
+}
+
+.wTitle {
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0.9;
+}
+
+.wTag {
+  font-size: 11px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: color-mix(in oklab, currentColor 10%, transparent);
+  opacity: 0.76;
+}
+
+.sparkRow {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: color-mix(in oklab, currentColor 7%, transparent);
+}
+
+.stockHeroName {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.stockCode {
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  opacity: 0.58;
+}
+
+.sparkSvg {
+  width: 100%;
+  height: 38px;
+}
+
+.sparkAreaUp {
+  fill: rgba(251, 113, 133, 0.24);
+}
+
+.sparkStrokeUp {
+  stroke: #fb7185;
+}
+
+.glassOnLight .sparkAreaUp {
+  fill: rgba(225, 29, 72, 0.16);
+}
+
+.glassOnLight .sparkStrokeUp {
+  stroke: #e11d48;
+}
+
+.glassStealth .sparkAreaUp {
+  fill: color-mix(in oklab, currentColor 14%, transparent);
+}
+
+.glassStealth .sparkStrokeUp {
+  stroke: currentColor;
+  opacity: 0.65;
+}
+
+.stockPriceCol {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.stockPrice,
+.mono {
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.stockPrice {
+  font-size: 16px;
+}
+
+.deltaPill {
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 8px;
+}
+
+.upPill {
+  color: #fb7185;
+  background: rgba(244, 63, 94, 0.18);
+}
+
+.downPill {
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.18);
+}
+
+.glassOnLight .upPill {
+  color: #e11d48;
+  background: rgba(225, 29, 72, 0.11);
+}
+
+.glassOnLight .downPill {
+  color: #059669;
+  background: rgba(5, 150, 105, 0.11);
+}
+
+.glassStealth .upPill,
+.glassStealth .downPill {
+  color: inherit;
+  background: color-mix(in oklab, currentColor 11%, transparent);
+  opacity: 0.85;
+}
+
+.stockSubList {
+  display: grid;
+  gap: 8px;
+}
+
+.stockSubRow {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  padding: 6px 4px 0;
+  border-top: 1px solid color-mix(in oklab, currentColor 9%, transparent);
+}
+
+/* 右侧小组件纵列 */
+.rightStack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.widgetCapsule {
+  border-radius: 999px;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.capsuleLabel {
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0.86;
+}
+
+.capsuleTimer {
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 18px;
+  font-weight: 500;
+  color: #38bdf8;
+}
+
+.glassOnLight .capsuleTimer {
+  color: #007aff;
+}
+
+.glassStealth .capsuleTimer {
+  color: inherit;
+}
+
+.widgetRift {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+}
+
+.riftTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  opacity: 0.82;
+}
+
+.riftBrand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+}
+
+.monoSmall {
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  opacity: 0.65;
+}
+
+.riftInput {
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  background: color-mix(in oklab, currentColor 8%, transparent);
+  display: flex;
+  align-items: center;
+}
+
+.cursorBlink {
+  display: inline-block;
+  width: 2px;
+  height: 14px;
+  margin-left: 4px;
+  background: #38bdf8;
+  animation: blink 1.1s steps(1) infinite;
+}
+
+.glassStealth .cursorBlink {
+  background: currentColor;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.bottomPair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.widgetCompact {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.compactHead {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  opacity: 0.78;
+}
+
+.compactNum {
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.barTrack {
+  height: 5px;
+  border-radius: 999px;
+  background: color-mix(in oklab, currentColor 14%, transparent);
+  overflow: hidden;
+}
+
+.barFill {
+  height: 100%;
+  border-radius: 999px;
+  background: #38bdf8;
+}
+
+.barFillAlt {
+  height: 100%;
+  border-radius: 999px;
+  background: #34d399;
+}
+
+.glassStealth .barFill,
+.glassStealth .barFillAlt {
+  background: currentColor;
+  opacity: 0.52;
+}
+
+.compactSub {
+  font-size: 11px;
+  opacity: 0.65;
+}
+
+/* 底部悬浮控制 Dock */
+.stageDockWrap {
+  position: relative;
+  z-index: 3;
+  padding: 0 20px 18px;
+  display: flex;
+  justify-content: center;
+}
+
+.stageDock {
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(14, 19, 32, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26);
+  backdrop-filter: blur(26px) saturate(180%);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: center;
+  color: #f8fafc;
+}
+
+.stageDockLight {
+  background: rgba(255, 255, 255, 0.78);
+  border-color: rgba(255, 255, 255, 0.94);
+  box-shadow:
+    0 14px 32px rgba(15, 23, 42, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+  color: #0f172a;
+}
+
+.dockDivider {
+  width: 1px;
+  height: 22px;
+  background: color-mix(in oklab, currentColor 16%, transparent);
+}
+
+.dockSwitches {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.fadePill {
+  border: 1px solid color-mix(in oklab, currentColor 16%, transparent);
+  background: color-mix(in oklab, currentColor 8%, transparent);
+  color: inherit;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+
+.fadePillActive {
+  background: rgba(50, 145, 255, 0.22);
+  border-color: rgba(50, 145, 255, 0.55);
+}
+
+@media (max-width: 900px) {
+  .widgetsCanvas {
+    grid-template-columns: 1fr;
+    padding: 18px 18px 16px;
+  }
+  .dockDivider {
+    display: none;
+  }
+  .stageDock {
+    border-radius: 22px;
+  }
+}

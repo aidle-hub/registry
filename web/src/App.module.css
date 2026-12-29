@@ -1,0 +1,912 @@
+.shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  color: var(--foreground);
+}
+
+/* ==================== macOS Tahoe 悬浮液态玻璃导航胶囊 ==================== */
+.headerWrap {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  padding: 14px clamp(16px, 4vw, 32px) 6px;
+}
+
+.floatingBar {
+  width: 100%;
+  max-width: 1220px;
+  margin-inline: auto;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--glass-bar-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.brandButton {
+  border: 0;
+  background: transparent;
+  padding: 0 4px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--foreground);
+}
+
+.brandText {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.centerNav {
+  display: flex;
+  align-items: center;
+}
+
+.navActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.kbd {
+  font-family: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--glass-chip-bg);
+}
+
+.stealthToggle {
+  display: inline-flex;
+  align-items: center;
+  padding-inline: 4px;
+}
+
+/* ==================== 主页面容器 ==================== */
+.page {
+  flex: 1;
+  width: 100%;
+  max-width: 1220px;
+  margin-inline: auto;
+  padding: 28px clamp(16px, 4vw, 32px) 72px;
+  display: grid;
+  gap: 32px;
+  align-content: start;
+}
+
+.page > * {
+  min-width: 0;
+}
+
+/* ==================== Explore: Apple.com Hero + Today + Bento ==================== */
+.exploreFlow {
+  display: grid;
+  gap: 76px;
+  min-width: 0;
+}
+
+.heroSection {
+  display: grid;
+  gap: 36px;
+  padding-top: 24px;
+}
+
+.heroHeader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 18px;
+  max-width: 820px;
+  margin-inline: auto;
+}
+
+.heroTrustBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 12px 5px 8px;
+  border-radius: 999px;
+  background: var(--glass-card-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(18px);
+}
+
+.sampleNote {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.heroTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(36px, 5.2vw, 62px);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+  background: var(--hero-ink-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.heroSubtitle {
+  margin: 0;
+  font-size: clamp(15px, 1.5vw, 18px);
+  color: var(--text-secondary);
+  line-height: 1.6;
+  max-width: 660px;
+}
+
+.heroCtas {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+/* 章节头 */
+.section {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+
+.sectionHead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(24px, 2.6vw, 32px);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: var(--foreground);
+}
+
+.sectionSub {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+/* ==================== Apple App Store Today 全出血编辑卡 ==================== */
+.todayGrid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 22px;
+  align-items: stretch;
+}
+
+.todayLead {
+  grid-column: span 7;
+}
+
+.todaySide {
+  grid-column: span 5;
+}
+
+.todayCard {
+  position: relative;
+  border-radius: 30px;
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease;
+}
+
+.todayCard:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--glass-shadow-hero);
+}
+
+.todayStageClick {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  color: #f8fafc;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.todayArtAurora {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background:
+    radial-gradient(66% 56% at 14% 12%, rgba(56, 189, 248, 0.44), transparent 64%),
+    radial-gradient(52% 48% at 88% 22%, rgba(244, 63, 94, 0.32), transparent 62%),
+    linear-gradient(155deg, #0b1326 0%, #101c36 52%, #0a1020 100%);
+}
+
+.todayArtPrism {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background:
+    radial-gradient(62% 52% at 82% 16%, rgba(167, 139, 250, 0.5), transparent 64%),
+    radial-gradient(56% 50% at 18% 82%, rgba(56, 189, 248, 0.36), transparent 64%),
+    linear-gradient(155deg, #161233 0%, #1d1a46 52%, #0e1124 100%);
+}
+
+.todayEditorialCopy {
+  padding: 26px 26px 8px;
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+
+.todayHeadline {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  color: #ffffff;
+}
+
+.todayLeadDesc {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: rgba(226, 232, 240, 0.8);
+  max-width: 440px;
+}
+
+.todayWidgetPreview {
+  padding: 6px 16px 14px;
+}
+
+/* Apple App Store 标志性底部磨砂玻璃 Lockup 托盘 */
+.todayGlassTray {
+  padding: 14px 20px;
+  background: rgba(12, 17, 30, 0.72);
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  color: #f8fafc;
+}
+
+.trayLeft {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.trayText {
+  min-width: 0;
+}
+
+.trayTitle {
+  font-size: 15px;
+  font-weight: 500;
+  color: #ffffff;
+}
+
+.traySub {
+  font-size: 12px;
+  color: rgba(226, 232, 240, 0.72);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ==================== Apple.com Bento 安全与生态网格 ==================== */
+.bentoGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+
+.bentoCard {
+  border-radius: 28px;
+  padding: 26px;
+  background: var(--glass-card-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(24px) saturate(175%);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.bentoTop {
+  display: grid;
+  gap: 10px;
+}
+
+.bentoBigStat {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.bentoNumber {
+  font-family: var(--font-display);
+  font-size: 46px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--success);
+  font-variant-numeric: tabular-nums;
+}
+
+.bentoUnit {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.bentoTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--foreground);
+}
+
+.bentoDesc {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.bentoChipList {
+  display: grid;
+  gap: 8px;
+}
+
+.bentoMiniRow {
+  border: 1px solid var(--glass-border);
+  background: var(--glass-chip-bg);
+  color: var(--foreground);
+  border-radius: 14px;
+  padding: 8px 12px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background 150ms ease, transform 150ms ease;
+}
+
+.bentoMiniRow:hover {
+  background: var(--surface-muted);
+  transform: translateX(2px);
+}
+
+.trustChain {
+  display: grid;
+  gap: 12px;
+}
+
+.chainStep {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--glass-chip-bg);
+  border: 1px solid var(--border-subtle);
+}
+
+.chainStep svg {
+  margin-top: 2px;
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
+.chainTitle {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+.chainSub {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.discoverMiniStack {
+  display: grid;
+  gap: 8px;
+}
+
+.discoverMiniItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--glass-chip-bg);
+  border: 1px solid var(--border-subtle);
+  font-size: 12.5px;
+}
+
+/* ==================== Apple App Store 热门榜单 ==================== */
+.chartGlassPanel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-radius: 28px;
+  background: var(--glass-card-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(24px) saturate(175%);
+  overflow: hidden;
+}
+
+.chartRow {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-subtle);
+  border-right: 1px solid var(--border-subtle);
+}
+
+.chartRow:nth-child(2n) {
+  border-right: 0;
+}
+
+.chartRow:nth-last-child(-n + 2) {
+  border-bottom: 0;
+}
+
+.chartRank {
+  font-family: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.chartMain {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  color: inherit;
+}
+
+.chartText {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.chartNameRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chartName {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+.chartMain:hover .chartName {
+  color: var(--accent);
+}
+
+.chartSub {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ==================== 桌面实景画廊 ==================== */
+.galleryGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  align-items: stretch;
+}
+
+.widgetCard {
+  border-radius: 28px;
+  padding: 10px;
+  background: var(--glass-card-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(24px) saturate(175%);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), background 180ms ease;
+}
+
+.widgetCard:hover {
+  transform: translateY(-3px);
+  background: var(--glass-card-hover);
+}
+
+.cardClickArea {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  width: 100%;
+  cursor: pointer;
+}
+
+.cardBottom {
+  padding: 4px 8px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cardInfoClick {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+  color: inherit;
+}
+
+.cardTextCol {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.cardTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+.cardDesc {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ==================== Browse & Community Discover ==================== */
+.browseFlow {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+
+.browseHeader {
+  display: grid;
+  gap: 6px;
+}
+
+.pageTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: var(--foreground);
+}
+
+.pageSubtitle {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.filterGlassBar {
+  padding: 20px;
+  border-radius: 26px;
+  background: var(--glass-card-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(24px) saturate(175%);
+  display: grid;
+  gap: 16px;
+}
+
+.filterToolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.searchColumn {
+  flex: 1;
+  min-width: 240px;
+}
+
+.filterControls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.compactGlassTable {
+  border-radius: 26px;
+  background: var(--glass-card-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(24px) saturate(175%);
+  overflow: hidden;
+}
+
+.compactRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+}
+
+.compactRow:last-child {
+  border-bottom: 0;
+}
+
+.compactMain {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  flex: 1;
+  color: inherit;
+}
+
+.compactText {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.compactTitleLine {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.compactMeta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.mono {
+  font-family: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.monoMuted {
+  font-family: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.discoverSearchWrap {
+  max-width: 480px;
+}
+
+.discoverGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+
+.discoverCard {
+  border-radius: 26px;
+  padding: 22px;
+  background: var(--glass-card-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(24px) saturate(175%);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.discoverHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.discoverName {
+  margin: 0 0 2px;
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+.discoverFoot {
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.discoverStats {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.starStat {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.inlineLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.inlineLink:hover {
+  text-decoration: underline;
+}
+
+/* Footer */
+.footer {
+  border-top: 1px solid var(--glass-border);
+  background: var(--glass-bar-bg);
+  backdrop-filter: blur(20px);
+}
+
+.footerInner {
+  width: 100%;
+  max-width: 1220px;
+  margin-inline: auto;
+  padding: 18px clamp(16px, 4vw, 32px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.footerLinks {
+  display: flex;
+  gap: 16px;
+  font-family: "Cascadia Mono", Consolas, ui-monospace, monospace;
+}
+
+.footerLinks a {
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.footerLinks a:hover {
+  color: var(--foreground);
+}
+
+.paletteDialog {
+  width: min(600px, calc(100% - 32px));
+}
+
+@media (max-width: 1060px) {
+  .todayLead,
+  .todaySide {
+    grid-column: span 12;
+  }
+  .bentoGrid {
+    grid-template-columns: 1fr;
+  }
+  .galleryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .chartGlassPanel {
+    grid-template-columns: 1fr;
+  }
+  .chartRow {
+    border-right: 0;
+  }
+  .chartRow:nth-last-child(2) {
+    border-bottom: 1px solid var(--border-subtle);
+  }
+}
+
+@media (max-width: 720px) {
+  .floatingBar {
+    border-radius: 24px;
+    justify-content: center;
+  }
+  .galleryGrid,
+  .discoverGrid {
+    grid-template-columns: 1fr;
+  }
+  .kbd {
+    display: none;
+  }
+}
