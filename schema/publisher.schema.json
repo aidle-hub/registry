@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aidle-hub.github.io/registry/schema/publisher.schema.json",
+  "title": "Aidle Registry Publisher",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["handle", "github", "displayName", "allowedPrefixes"],
+  "properties": {
+    "handle": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,38}$"
+    },
+    "github": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}$",
+      "description": "发布者的 GitHub 账号名（PR 提交者必须与之匹配）"
+    },
+    "displayName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "url": {
+      "type": "string",
+      "pattern": "^https://"
+    },
+    "verified": {
+      "type": "boolean",
+      "default": false,
+      "description": "由维护者授予的认证作者标记"
+    },
+    "allowedPrefixes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9._-]*\\.$"
+      }
+    }
+  }
+}

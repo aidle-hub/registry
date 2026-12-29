@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aidle 组件中心 · 官方与社区桌面组件库</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">A</span>
+          <div>
+            <div class="brand-title">Aidle 组件中心</div>
+            <div class="brand-sub">人工源码审核 · 确定性打包 · Ed25519 平台签名</div>
+          </div>
+        </div>
+        <nav class="tabs" role="tablist">
+          <button id="tab-registry" class="tab active" role="tab" aria-selected="true" type="button">
+            组件市场 <span id="badge-registry" class="tab-count">0</span>
+          </button>
+          <button id="tab-discover" class="tab" role="tab" aria-selected="false" type="button">
+            社区发现 <span id="badge-discover" class="tab-count">0</span>
+          </button>
+        </nav>
+        <div class="topbar-actions">
+          <a
+            class="btn btn-outline"
+            href="https://github.com/aidle-hub/registry/blob/main/CONTRIBUTING.md"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            投稿组件
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="container main">
+      <!-- 组件市场视图 -->
+      <section id="view-registry" class="view">
+        <div class="toolbar">
+          <input
+            id="search-input"
+            class="search"
+            type="search"
+            placeholder="搜索组件名称、ID、关键词或作者…"
+            autocomplete="off"
+          />
+          <div id="category-bar" class="chips" role="group" aria-label="组件分类"></div>
+        </div>
+        <div id="registry-meta" class="meta-bar"></div>
+        <div id="registry-grid" class="grid"></div>
+        <div id="registry-empty" class="empty hidden"></div>
+      </section>
+
+      <!-- 社区发现视图（#aidle-widget topic） -->
+      <section id="view-discover" class="view hidden">
+        <div class="notice-banner">
+          <div>
+            <strong>社区发现（GitHub Topic <code>#aidle-widget</code>）</strong>
+            <p>
+              以下仓库由社区开发者自主打上 <code>aidle-widget</code> 标签后自动收录展示，<strong>尚未经过人工安全审核与平台签名，客户端无法直接安装</strong>。作者可随时按投稿指南提交 PR 上架组件市场。
+            </p>
+          </div>
+          <a
+            class="btn btn-primary"
+            href="https://github.com/aidle-hub/registry/blob/main/CONTRIBUTING.md"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            提交审核上架
+          </a>
+        </div>
+        <div class="toolbar">
+          <input
+            id="discover-search"
+            class="search"
+            type="search"
+            placeholder="搜索发现页仓库名、作者或简介…"
+            autocomplete="off"
+          />
+        </div>
+        <div id="discover-meta" class="meta-bar"></div>
+        <div id="discover-grid" class="grid"></div>
+        <div id="discover-empty" class="empty hidden"></div>
+      </section>
+    </main>
+
+    <!-- 组件详情弹窗 -->
+    <dialog id="detail-dialog" class="dialog">
+      <div class="dialog-card">
+        <div class="dialog-head">
+          <div>
+            <div class="dialog-title-row">
+              <h2 id="dlg-name"></h2>
+              <span id="dlg-badge" class="badge"></span>
+            </div>
+            <div id="dlg-sub" class="dialog-sub"></div>
+          </div>
+          <button id="dlg-close" class="icon-btn" type="button" aria-label="关闭">✕</button>
+        </div>
+        <div id="dlg-body" class="dialog-body"></div>
+        <div id="dlg-footer" class="dialog-footer"></div>
+      </div>
+    </dialog>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <span>Aidle Registry · 所有上架包均由客户端本地验证 Ed25519 签名与逐文件 SHA-256</span>
+        <div class="footer-links">
+          <a href="./index.json" target="_blank" rel="noopener noreferrer">index.json</a>
+          <a href="./keyring.json" target="_blank" rel="noopener noreferrer">keyring.json</a>
+          <a href="./revoked.json" target="_blank" rel="noopener noreferrer">revoked.json</a>
+          <a href="https://github.com/aidle-hub/registry" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </div>
+      </div>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>

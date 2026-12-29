@@ -1,0 +1,7 @@
+# 所有组件上架、发布者登记、密钥环与吊销列表变更均需维护者审核
+# 请将下方 @A2ayak 替换为实际的维护者 GitHub 团队或用户名
+* @A2ayak
+/keys/ @A2ayak
+/revoked.json @A2ayak
+/.github/ @A2ayak
+/scripts/ @A2ayak

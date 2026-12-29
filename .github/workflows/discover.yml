@@ -1,0 +1,47 @@
+name: Refresh Community Discovery (#aidle-widget)
+
+# 每 6 小时自动抓取带 aidle-widget topic 的社区仓库，推送至独立 discover-data 分支（不污染 main，无需人工审批）
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Fetch GitHub repositories tagged aidle-widget
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/fetch-discover.mjs --out /tmp/discover.json
+
+      - name: Publish discover.json to discover-data branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin discover-data || true
+          if git show-ref --verify --quiet refs/remotes/origin/discover-data; then
+            git checkout -B discover-data origin/discover-data
+          else
+            git checkout --orphan discover-data
+            git rm -rf . || true
+          fi
+          cp /tmp/discover.json discover.json
+          git add discover.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(discover): refresh aidle-widget repositories"
+            git push origin discover-data
+          else
+            echo "discover.json 无变化，跳过推送。"
+          fi

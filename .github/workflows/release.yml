@@ -1,0 +1,85 @@
+name: Build, Sign & Publish Registry
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "plugins/**"
+      - "publishers/**"
+      - "keys/**"
+      - "revoked.json"
+      - "schema/**"
+      - "site/**"
+      - "scripts/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-sign:
+    runs-on: ubuntu-latest
+    # 关键安全隔离：必须在 GitHub Settings -> Environments 中配置 release 环境审批与签名私钥
+    environment: release
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run self-tests
+        run: node scripts/self-test.mjs
+
+      - name: Fetch previous live index.json for monotonic serial
+        continue-on-error: true
+        run: |
+          mkdir -p .tmp
+          PAGES_URL="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/index.json"
+          curl -fsSL "$PAGES_URL" -o .tmp/prev-index.json || rm -f .tmp/prev-index.json
+
+      - name: Refresh community discovery snapshot (best-effort)
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/fetch-discover.mjs --out .tmp/discover.json
+
+      - name: Deterministically pack, sign packages, index.json & revoked.json
+        env:
+          AIDLE_RELEASE_SIGNING_KEY_B64: ${{ secrets.AIDLE_RELEASE_SIGNING_KEY_B64 }}
+          AIDLE_RELEASE_KEY_ID: ${{ secrets.AIDLE_RELEASE_KEY_ID }}
+        run: |
+          ARGS="--out dist"
+          if [ -f .tmp/prev-index.json ]; then ARGS="$ARGS --prev-index .tmp/prev-index.json"; fi
+          if [ -f .tmp/discover.json ]; then ARGS="$ARGS --discover .tmp/discover.json"; fi
+          node scripts/build-release.mjs $ARGS
+
+      # 国内 OSS/COS + CDN 镜像同步步骤（MVP 阶段默认关闭，仅预留接口）
+      - name: Sync artifacts to CN mirror (OSS/COS + CDN, disabled by default)
+        if: ${{ vars.ENABLE_CN_MIRROR == 'true' }}
+        run: |
+          echo "CN mirror sync hook reserved: upload dist/ to OSS/COS bucket and purge CDN for index.json / revoked.json / keyring.json."
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build-and-sign
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

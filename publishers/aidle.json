@@ -1,0 +1,8 @@
+{
+  "handle": "aidle",
+  "github": "aidle-hub",
+  "displayName": "Aidle Official",
+  "url": "https://github.com/aidle-hub",
+  "verified": true,
+  "allowedPrefixes": ["com.aidle."]
+}

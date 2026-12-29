@@ -1,0 +1,16 @@
+# 构建与本地预览产物
+dist/
+.tmp/
+*.aidlepkg
+
+# 严禁提交任何私钥、加密备份或仪式输出
+*.key
+*.pem
+*.enc.json
+ceremony-output/
+paper-backup*.txt
+
+# 编辑器与系统文件
+.DS_Store
+Thumbs.db
+node_modules/
