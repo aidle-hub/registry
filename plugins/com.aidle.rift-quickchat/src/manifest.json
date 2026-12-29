@@ -1,0 +1,99 @@
+{
+  "id": "com.aidle.rift-quickchat",
+  "name": "峡谷快捷喊话",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "description": "选人阶段自动发送至选人频道，对局中零注入写入剪贴板，支持自定义多条全局快捷键喊话",
+  "minAidleVersion": "0.1.0",
+  "entry": "index.html",
+  "window": {
+    "defaultSize": [284, 212],
+    "minSize": [220, 148],
+    "resizable": true,
+    "modes": ["standalone", "panel"],
+    "panelDefaultHeight": 204
+  },
+  "permissions": {
+    "data": [],
+    "network": ["https://127.0.0.1:*"],
+    "storage": false,
+    "notify": false,
+    "hotkey": true,
+    "clipboardWrite": true,
+    "loopbackInsecureTls": true,
+    "fsRead": [
+      {
+        "settingKey": "lolDir",
+        "files": ["lockfile"]
+      }
+    ]
+  },
+  "settings": [
+    {
+      "key": "lolDir",
+      "label": "LOL 安装目录（选择游戏安装文件夹即可）",
+      "type": "directory"
+    },
+    {
+      "key": "phrase1",
+      "label": "一键喊话 1（Ctrl+Alt+1）",
+      "type": "string",
+      "default": "中路稳住，三级来抓一波，留个控制技能",
+      "group": "一键喊话配置",
+      "groupHint": "选人自动发频道，局内写入剪贴板",
+      "inline": true
+    },
+    {
+      "key": "phrase2",
+      "label": "一键喊话 2（Ctrl+Alt+2）",
+      "type": "string",
+      "default": "大龙视野先排一下，准备接团别单带",
+      "group": "一键喊话配置",
+      "inline": true
+    },
+    {
+      "key": "phrase3",
+      "label": "一键喊话 3（Ctrl+Alt+3）",
+      "type": "string",
+      "default": "补位都可以，尽量拿熟练英雄一起赢",
+      "group": "一键喊话配置",
+      "inline": true
+    },
+    {
+      "key": "phrase4",
+      "label": "一键喊话 4（Ctrl+Alt+4）",
+      "type": "string",
+      "default": "",
+      "group": "一键喊话配置",
+      "inline": true
+    },
+    {
+      "key": "phrase5",
+      "label": "一键喊话 5（Ctrl+Alt+5）",
+      "type": "string",
+      "default": "",
+      "group": "一键喊话配置",
+      "inline": true
+    },
+    {
+      "key": "hotkeysJson",
+      "label": "自定义快捷键映射（JSON 格式，按槽位 1~5 绑定）",
+      "type": "string",
+      "default": "{\"1\":\"Ctrl+Alt+1\",\"2\":\"Ctrl+Alt+2\",\"3\":\"Ctrl+Alt+3\",\"4\":\"Ctrl+Alt+4\",\"5\":\"Ctrl+Alt+5\"}"
+    }
+  ],
+  "stealth": {
+    "neutralColorSupport": true,
+    "suspendAware": true
+  },
+  "author": {
+    "name": "Aidle Official",
+    "url": "https://github.com/aidle-hub"
+  },
+  "license": "MIT",
+  "category": ["fun"],
+  "keywords": ["LOL", "英雄联盟", "快捷喊话", "快捷键"],
+  "pricing": {
+    "model": "free"
+  }
+}

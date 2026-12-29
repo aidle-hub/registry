@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>峡谷快捷喊话</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main id="plugin-root" class="plugin-root">
+      <div class="header-row">
+        <span class="widget-title">峡谷快捷喊话</span>
+        <span id="status-badge" class="status-badge is-warn">待配置目录</span>
+      </div>
+
+      <section id="empty-guide" class="empty-guide hidden" aria-live="polite">
+        <div class="empty-title">尚未配置 LOL 安装目录</div>
+        <p class="empty-desc">
+          请先在 Aidle 主控台「我的组件」中打开本组件设置，选择游戏安装文件夹后再使用。
+        </p>
+      </section>
+
+      <section id="phrase-list" class="phrase-list" aria-label="快捷喊话列表"></section>
+
+      <div id="feedback-bar" class="feedback-bar" aria-live="polite">
+        按下全局快捷键或点击话术即可触发
+      </div>
+    </main>
+    <script src="main.js"></script>
+  </body>
+</html>

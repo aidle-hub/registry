@@ -1,0 +1,194 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  color: var(--aidle-text-primary, #f5f7fb);
+  font-family: var(--aidle-font-sans, "Segoe UI Variable", "Microsoft YaHei UI", sans-serif);
+  font-size: 12px;
+  overflow: hidden;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+.plugin-root {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 12px 10px;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.widget-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--aidle-text-primary, #f5f7fb);
+}
+
+.status-badge {
+  padding: 2px 8px;
+  border-radius: var(--aidle-radius-capsule, 9999px);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  background: var(--aidle-accent-soft, rgba(50, 145, 255, 0.18));
+  color: var(--aidle-accent, #3291ff);
+}
+
+.status-badge.is-ok {
+  background: var(--aidle-chip-bg, rgba(255, 255, 255, 0.09));
+  color: var(--aidle-ok, #34d399);
+}
+
+.status-badge.is-warn {
+  background: var(--aidle-chip-bg, rgba(255, 255, 255, 0.09));
+  color: var(--aidle-warn, #fbbf24);
+}
+
+.empty-guide {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--aidle-card-bg, rgba(255, 255, 255, 0.065));
+  border: 1px solid var(--aidle-border-subtle, rgba(255, 255, 255, 0.09));
+}
+
+.empty-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--aidle-warn, #fbbf24);
+}
+
+.empty-desc {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--aidle-text-secondary, #a3adbf);
+}
+
+.phrase-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 1px;
+}
+
+.phrase-list::-webkit-scrollbar {
+  width: 4px;
+}
+
+.phrase-list::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: var(--aidle-scrollbar, rgba(255, 255, 255, 0.22));
+}
+
+.phrase-item {
+  width: 100%;
+  border: 1px solid var(--aidle-border-subtle, rgba(255, 255, 255, 0.09));
+  border-radius: 11px;
+  background: var(--aidle-card-bg, rgba(255, 255, 255, 0.065));
+  color: var(--aidle-text-primary, #f5f7fb);
+  padding: 7px 9px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  transition:
+    background 150ms ease,
+    border-color 150ms ease;
+}
+
+.phrase-item:hover {
+  background: var(--aidle-card-hover, rgba(255, 255, 255, 0.11));
+  border-color: var(--aidle-border-strong, rgba(255, 255, 255, 0.18));
+}
+
+.phrase-item:focus-visible {
+  outline: 2px solid var(--aidle-focus-ring, rgba(50, 145, 255, 0.28));
+  outline-offset: 1px;
+}
+
+.phrase-item.is-flash {
+  background: var(--aidle-accent-soft, rgba(50, 145, 255, 0.18));
+  border-color: var(--aidle-accent, #3291ff);
+}
+
+.phrase-text {
+  min-width: 0;
+  flex: 1;
+  font-size: 11.5px;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.phrase-kbd {
+  flex-shrink: 0;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--aidle-chip-bg, rgba(255, 255, 255, 0.09));
+  color: var(--aidle-text-secondary, #a3adbf);
+  font-family: var(--aidle-font-mono, "Cascadia Mono", Consolas, monospace);
+  font-variant-numeric: tabular-nums;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.phrase-kbd.is-revoked {
+  color: var(--aidle-warn, #fbbf24);
+}
+
+.feedback-bar {
+  flex-shrink: 0;
+  padding: 6px 9px;
+  border-radius: 9px;
+  background: var(--aidle-surface-subtle, rgba(255, 255, 255, 0.055));
+  color: var(--aidle-text-secondary, #a3adbf);
+  font-size: 10.5px;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.feedback-bar.is-ok {
+  color: var(--aidle-ok, #34d399);
+}
+
+.feedback-bar.is-warn {
+  color: var(--aidle-warn, #fbbf24);
+}
+
+.plugin-root .hidden {
+  display: none;
+}

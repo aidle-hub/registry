@@ -1,0 +1,14 @@
+{
+  "id": "com.aidle.rift-quickchat",
+  "version": "0.1.0",
+  "source": {
+    "repo": "https://github.com/aidle-hub/registry",
+    "inRepo": true,
+    "path": "plugins/com.aidle.rift-quickchat/src"
+  },
+  "official": true,
+  "category": ["fun"],
+  "screenshots": [],
+  "pricing": { "model": "free" },
+  "permissionNotes": "仅用于读取用户手动选择的 LOL 目录下的 lockfile，并通过本机回环 https://127.0.0.1:* 调用 LCU 选人频道接口；对局中零注入写入剪贴板，并支持自定义全局快捷键。"
+}
