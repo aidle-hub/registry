@@ -1,123 +1,232 @@
 <!doctype html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Aidle 组件中心 · 官方与社区桌面组件库</title>
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body>
-    <header class="topbar">
-      <div class="container topbar-inner">
-        <div class="brand">
-          <span class="brand-mark" aria-hidden="true">A</span>
-          <div>
-            <div class="brand-title">Aidle 组件中心</div>
-            <div class="brand-sub">人工源码审核 · 确定性打包 · Ed25519 平台签名</div>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none';"
+  >
+  <title>Aidle 组件市场</title>
+  <link rel="icon" type="image/svg+xml" href="media/aidle.svg">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="widgets.css">
+  <link rel="stylesheet" href="shell.css">
+  <link rel="stylesheet" href="stage.css">
+  <link rel="stylesheet" href="gallery.css">
+  <script src="boot.js"></script>
+</head>
+<body>
+  <!-- 透明悬浮顶栏（默认叠放于壁纸顶部，展开全库后切为磨砂实底） -->
+  <header id="web-header" aria-label="站点导航">
+    <a class="web-brand" href="#top" id="web-brand-link">
+      <img src="media/aidle.svg" width="26" height="26" alt="">
+      <span>Aidle</span>
+    </a>
+
+    <nav class="web-nav" aria-label="主要页面">
+      <button type="button" id="nav-market" aria-current="page">组件市场</button>
+    </nav>
+
+    <div class="web-actions">
+      <button type="button" class="web-pill agent-cta" id="web-agent-btn">
+        <span data-icon="Sparkles" data-size="14"></span>
+        <span>AI 定制组件</span>
+      </button>
+      <a
+        class="web-icon-btn"
+        href="https://github.com/aidle-hub/registry"
+        target="_blank"
+        rel="noopener noreferrer"
+        title="GitHub 仓库"
+        aria-label="GitHub 仓库"
+      >
+        <span data-icon="Github" data-size="15"></span>
+      </a>
+      <button
+        type="button"
+        class="web-icon-btn"
+        id="web-theme-btn"
+        title="切换深浅色主题"
+        aria-label="切换深浅色主题"
+      ></button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 顶部固定实时桌面预览舞台 -->
+    <section id="stage-section" aria-label="实时桌面预览舞台">
+      <div id="stage">
+        <div id="stage-surface"></div>
+        <div class="stage-scrim" aria-hidden="true"></div>
+
+        <!-- 首次访问轻量瞬态引导，4.2 秒后自动淡出，不占固定高度 -->
+        <div id="stage-onboarding-tip" role="status" aria-live="polite">
+          <span data-icon="Sparkles" data-size="13"></span>
+          <span>点击下方任意组件卡片，即可放到桌面预览效果</span>
+        </div>
+
+        <!-- 清空桌面后展示的轻空态引导 -->
+        <div id="stage-empty-cue" hidden>
+          <p>点击或拖入下方组件卡片，在真实壁纸上自由排布</p>
+          <button type="button" id="restore-sample-btn">恢复推荐组合</button>
+        </div>
+
+        <!-- 拖动对齐参考线与刻意重叠合体提示 -->
+        <div class="snap-line snap-v" id="snap-v"></div>
+        <div class="snap-line snap-h" id="snap-h"></div>
+        <div id="merge-hint" hidden>松开即可磁吸合并为一条玻璃栏</div>
+
+        <!-- 活体桌面组件层 -->
+        <div id="desk-layer"></div>
+
+        <!-- 点击桌面组件后浮现的 36px 轻量操作微条 -->
+        <div id="ornament" hidden role="toolbar" aria-label="桌面组件快捷操作"></div>
+
+        <!-- 舞台底栏：左下角 5 款圆形壁纸胶囊（Hover 预览 + 本地上传）+ 右下角极简操作与整组导入 -->
+        <div class="stage-bar">
+          <div class="wall-capsule" aria-label="切换桌面壁纸">
+            <div id="wall-strip" role="group" aria-label="内置壁纸列表"></div>
+            <button
+              type="button"
+              id="wall-local"
+              title="上传我的桌面壁纸"
+              aria-label="上传我的桌面壁纸"
+              aria-pressed="false"
+            >
+              <span data-icon="Plus" data-size="15"></span>
+            </button>
+            <input type="file" id="wall-file" accept="image/png,image/jpeg,image/webp" hidden>
+            <div id="wall-error" hidden>仅支持 15 MB 以内的 PNG、JPEG 或 WebP 图片</div>
+          </div>
+
+          <div class="stage-right">
+            <button
+              type="button"
+              class="stage-glass-btn icon-only"
+              id="tidy-btn"
+              title="自动整理排列"
+              aria-label="自动整理排列"
+            >
+              <span data-icon="RotateCcw" data-size="15"></span>
+            </button>
+            <button
+              type="button"
+              class="stage-glass-btn icon-only"
+              id="share-btn"
+              title="复制桌面组合分享链接"
+              aria-label="复制桌面组合分享链接"
+            >
+              <span data-icon="Share2" data-size="15"></span>
+            </button>
+            <button
+              type="button"
+              class="stage-glass-btn icon-only"
+              id="clear-btn"
+              title="清空预览桌面"
+              aria-label="清空预览桌面"
+            >
+              <span data-icon="Trash2" data-size="15"></span>
+            </button>
+            <button type="button" class="stage-glass-btn batch-install" id="batch-install-btn">
+              <span data-icon="Download" data-size="14"></span>
+              <span id="batch-install-label">安装到 Aidle</span>
+            </button>
           </div>
         </div>
-        <nav class="tabs" role="tablist">
-          <button id="tab-registry" class="tab active" role="tab" aria-selected="true" type="button">
-            组件市场 <span id="badge-registry" class="tab-count">0</span>
-          </button>
-          <button id="tab-discover" class="tab" role="tab" aria-selected="false" type="button">
-            社区发现 <span id="badge-discover" class="tab-count">0</span>
-          </button>
-        </nav>
-        <div class="topbar-actions">
-          <a
-            class="btn btn-outline"
-            href="https://github.com/aidle-hub/registry/blob/main/CONTRIBUTING.md"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            投稿组件
-          </a>
-        </div>
       </div>
-    </header>
+    </section>
 
-    <main class="container main">
-      <!-- 组件市场视图 -->
-      <section id="view-registry" class="view">
-        <div class="toolbar">
+    <!-- 下方独立纵向滚动组件画廊（可一键展开全库） -->
+    <section class="gallery-zone" aria-label="组件市场画廊">
+      <div class="toolbar">
+        <div class="source-tabs" role="group" aria-label="组件来源">
+          <button type="button" data-source="all" aria-pressed="true">全部组件</button>
+          <button type="button" data-source="official" aria-pressed="false">官方</button>
+          <button type="button" data-source="community" aria-pressed="false">社区</button>
+        </div>
+
+        <button type="button" id="saved-filter" aria-pressed="false">
+          <span data-icon="Bookmark" data-size="14"></span>
+          <span>收藏</span>
+        </button>
+
+        <label class="search">
+          <span data-icon="Search" data-size="15"></span>
           <input
+            type="search"
             id="search-input"
-            class="search"
-            type="search"
-            placeholder="搜索组件名称、ID、关键词或作者…"
+            placeholder="搜索组件、作者或关键词"
             autocomplete="off"
-          />
-          <div id="category-bar" class="chips" role="group" aria-label="组件分类"></div>
-        </div>
-        <div id="registry-meta" class="meta-bar"></div>
-        <div id="registry-grid" class="grid"></div>
-        <div id="registry-empty" class="empty hidden"></div>
-      </section>
-
-      <!-- 社区发现视图（#aidle-widget topic） -->
-      <section id="view-discover" class="view hidden">
-        <div class="notice-banner">
-          <div>
-            <strong>社区发现（GitHub Topic <code>#aidle-widget</code>）</strong>
-            <p>
-              以下仓库由社区开发者自主打上 <code>aidle-widget</code> 标签后自动收录展示，<strong>尚未经过人工安全审核与平台签名，客户端无法直接安装</strong>。作者可随时按投稿指南提交 PR 上架组件市场。
-            </p>
-          </div>
-          <a
-            class="btn btn-primary"
-            href="https://github.com/aidle-hub/registry/blob/main/CONTRIBUTING.md"
-            target="_blank"
-            rel="noopener noreferrer"
           >
-            提交审核上架
-          </a>
-        </div>
-        <div class="toolbar">
-          <input
-            id="discover-search"
-            class="search"
-            type="search"
-            placeholder="搜索发现页仓库名、作者或简介…"
-            autocomplete="off"
-          />
-        </div>
-        <div id="discover-meta" class="meta-bar"></div>
-        <div id="discover-grid" class="grid"></div>
-        <div id="discover-empty" class="empty hidden"></div>
-      </section>
-    </main>
+          <button type="button" id="search-clear" hidden aria-label="清空搜索">
+            <span data-icon="X" data-size="13"></span>
+          </button>
+          <kbd>Ctrl K</kbd>
+        </label>
 
-    <!-- 组件详情弹窗 -->
-    <dialog id="detail-dialog" class="dialog">
-      <div class="dialog-card">
-        <div class="dialog-head">
-          <div>
-            <div class="dialog-title-row">
-              <h2 id="dlg-name"></h2>
-              <span id="dlg-badge" class="badge"></span>
-            </div>
-            <div id="dlg-sub" class="dialog-sub"></div>
+        <div class="filter-wrap">
+          <button
+            type="button"
+            id="category-btn"
+            aria-expanded="false"
+            aria-controls="category-popover"
+            data-active="false"
+          >
+            <span data-icon="ListFilter" data-size="14"></span>
+            <span id="category-label">全部分类</span>
+            <span data-icon="ChevronDown" data-size="14"></span>
+          </button>
+        </div>
+
+        <button
+          type="button"
+          id="toggle-expand"
+          aria-pressed="false"
+          title="折叠上方预览框以全屏浏览全部组件"
+        >
+          <span data-icon="LayoutGrid" data-size="14"></span>
+          <span id="expand-label">展开全库</span>
+          <b id="expand-badge" hidden>0</b>
+        </button>
+      </div>
+
+      <div id="feed-scroll">
+        <div id="feed" role="list"></div>
+
+        <footer class="registry-foot" aria-label="安全与组件库说明">
+          <span id="registry-meta-text">所有上架组件均经人工源码审核与官方安全校验</span>
+          <div class="registry-foot-links">
+            <a href="./index.json" target="_blank" rel="noopener noreferrer">index.json</a>
+            <a href="./keyring.json" target="_blank" rel="noopener noreferrer">keyring.json</a>
+            <a href="./revoked.json" target="_blank" rel="noopener noreferrer">revoked.json</a>
+            <a
+              href="https://github.com/aidle-hub/registry/blob/main/CONTRIBUTING.md"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              投稿指南
+            </a>
           </div>
-          <button id="dlg-close" class="icon-btn" type="button" aria-label="关闭">✕</button>
-        </div>
-        <div id="dlg-body" class="dialog-body"></div>
-        <div id="dlg-footer" class="dialog-footer"></div>
+        </footer>
       </div>
-    </dialog>
+    </section>
+  </main>
 
-    <footer class="footer">
-      <div class="container footer-inner">
-        <span>Aidle Registry · 所有上架包均由客户端本地验证 Ed25519 签名与逐文件 SHA-256</span>
-        <div class="footer-links">
-          <a href="./index.json" target="_blank" rel="noopener noreferrer">index.json</a>
-          <a href="./keyring.json" target="_blank" rel="noopener noreferrer">keyring.json</a>
-          <a href="./revoked.json" target="_blank" rel="noopener noreferrer">revoked.json</a>
-          <a href="https://github.com/aidle-hub/registry" target="_blank" rel="noopener noreferrer">GitHub</a>
-        </div>
-      </div>
-    </footer>
+  <!-- 3×3 分类弹出面板 -->
+  <div id="category-popover" hidden role="dialog" aria-label="选择组件分类"></div>
 
-    <script src="app.js"></script>
-  </body>
+  <!-- 统一模态弹窗挂载层（统一详情与安装 / 整组导入 / AI 定制跳转） -->
+  <div id="modal-root"></div>
+
+  <!-- 轻量浮层通知栈 -->
+  <div id="toast-stack" aria-live="polite"></div>
+
+  <script src="media/icons.js"></script>
+  <script src="icons.js"></script>
+  <script src="widgets.js"></script>
+  <script src="stage.js"></script>
+  <script src="app.js"></script>
+</body>
 </html>

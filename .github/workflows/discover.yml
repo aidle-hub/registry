@@ -1,9 +1,9 @@
 name: Refresh Community Discovery (#aidle-widget)
 
-# 每 6 小时自动抓取带 aidle-widget topic 的社区仓库，推送至独立 discover-data 分支（不污染 main，无需人工审批）
+# 每天自动抓取一次带 aidle-widget topic 的社区仓库（UTC 00:00 / 北京时间 08:00），推送至独立 discover-data 分支（不污染 main，无需人工审批）
 on:
   schedule:
-    - cron: "0 */6 * * *"
+    - cron: "0 0 * * *"
   workflow_dispatch:
 
 permissions:
